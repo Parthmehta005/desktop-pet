@@ -9,8 +9,8 @@ same commit whenever a decision, convention or command changes.
   work stands before doing anything. M0 to M13 are done and merged into `main`. After
   M13 the user asked to stop numbering work as milestones: each change is planned with
   the user, listed in ROADMAP's "Changes after M13" table, built in small commits and
-  reviewed the same way. When a change passes and CI is green, fast-forward `main` to
-  the branch (the user asked for this) and notify them.
+  reviewed the same way, and reaches `main` through a pull request (the default flow
+  below).
 - **[REVIEW.md](REVIEW.md)** is the gate every milestone must pass. Results go in its §4
   review log.
 - **[GUIDE.md](GUIDE.md)** is the one-page user guide. Keep it at most 80 lines and
@@ -27,8 +27,23 @@ same commit whenever a decision, convention or command changes.
   Commits: `feat:`, `fix:`, `ci:`, `test:`, `docs:`, `refactor:` or `chore:`, then what
   changed (`ci: split the Windows job`). M0 to M13 started with the milestone instead
   (`M3: add Pip the penguin`).
-- **Branch:** `ccr-f206000e-0v0714`. Push at least at the end of every change. No pull
-  requests unless the user asks.
+- **Default flow for every feature or fix the user asks for** (the user's standing
+  instruction since 2026-11-28; it replaces fast-forwarding `main` by hand):
+  1. Branch off the latest `main`: `feat/<name>` or `fix/<name>`.
+  2. Plan first (a ROADMAP "Changes after M13" row, `In progress`), then build in small
+     Conventional Commits, each passing lint and every suite here.
+  3. Run REVIEW.md §1 locally: every commit on its own, then three full runs.
+  4. Push the branch and open a pull request into `main`
+     (`mcp__github__create_pull_request`) saying what changed, why, and how it was tested.
+  5. Wait for CI on the pull request (the push run and the pull request run). If CI
+     catches a problem, fix it on the branch in a new commit (never skip or disable a
+     test), push, and wait again until it's green.
+  6. Add the review commit (review log row, ROADMAP `Done`), push, and wait for green.
+  7. Merge with a merge commit (`mcp__github__merge_pull_request`, `expectedHeadSha` =
+     the full head SHA), then wait for CI on `main` to finish green.
+  8. Fast-forward `ccr-f206000e-0v0714` (this session's working branch) to `main`, push
+     it, and tell the user (PushNotification) what was merged.
+  No release unless the user asks for one.
 - **End of a change:**
   1. Run REVIEW.md §1 (and the change's own checks, if it has a §2 section).
   2. Add a row to the review log, named after the change.

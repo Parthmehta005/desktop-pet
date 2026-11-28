@@ -1,9 +1,11 @@
 # Review checklist
 
-This is the definition of done for each milestone in [ROADMAP.md](ROADMAP.md). At the end
-of every milestone I run **§1 (the universal gate)** and **that milestone's section in §2**,
-then record the result in **§4 (review log)**. A milestone isn't `Done` until every box in
-both sections is ticked, or an exception is written in the log with the reason.
+This is the definition of done for each milestone in [ROADMAP.md](ROADMAP.md), and for
+each change after M13. At the end of every milestone I run **§1 (the universal gate)** and
+**that milestone's section in §2**, then record the result in **§4 (review log)**. A
+milestone isn't `Done` until every box in both sections is ticked, or an exception is
+written in the log with the reason. Changes after M13 run §1 (and a §2 section if they
+have one), and reach `main` through a pull request (§1 H).
 
 §3 lists the checks that need a person on a real Windows machine. Those happen once the
 app is complete.
@@ -74,6 +76,17 @@ app is complete.
 ### G. Hand-off
 - [ ] A short report: what was built, the test results, what couldn't be verified on
       Linux, and any known issues or backlog items it produced.
+
+### H. Pull request and merge (every change after M13, your default since 2026-11-28)
+- [ ] The work is on its own branch off the latest `main` (`feat/<name>` or
+      `fix/<name>`), not on `main` or the session's working branch.
+- [ ] A pull request into `main` says what changed, why, and how it was tested.
+- [ ] CI is green on the pull request's head: the push run and the pull request run.
+      Anything CI caught was fixed on the branch in a new commit, never by skipping or
+      disabling a test, and CI was green again afterwards.
+- [ ] The review commit (this log row, ROADMAP `Done`) is on the branch, with green CI.
+- [ ] Merged with a merge commit, and CI on `main` finished green after the merge.
+- [ ] The session's working branch is fast-forwarded to `main`, and you were told.
 
 ---
 
