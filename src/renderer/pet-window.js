@@ -15,6 +15,7 @@ const controller = createController({
   onHoverChange: (over) => bridge.setInteractive(over),
   onBatteryClick: () => bridge.openBatterySettings(),
   onLiftChange: (lifted) => bridge.setLifted(lifted),
+  onMenu: () => bridge.openMenu(),
 });
 
 bridge.onEvent((event) => controller.dispatch(event));

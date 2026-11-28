@@ -49,6 +49,8 @@ function petSizePx(config) {
  * @param {() => void} [options.onBatteryClick]
  *   Called instead of petting when the pet is clicked while it panics about the battery;
  *   the desktop window opens Windows' battery settings.
+ * @param {() => void} [options.onMenu]
+ *   Called when the pet is right-clicked; the desktop window opens the tray icon's menu.
  * @param {(lifted: boolean) => void} [options.onLiftChange]
  *   Called with true when the pet is picked up, and with false once it has landed again.
  *   The desktop window grows to the whole work area in between, so the pet can be
@@ -56,7 +58,7 @@ function petSizePx(config) {
  */
 export function createController({
   strip, pet, config = {}, now = Date.now, rng = Math.random, onHoverChange = () => {},
-  onBatteryClick = () => {}, onLiftChange = () => {},
+  onBatteryClick = () => {}, onLiftChange = () => {}, onMenu = () => {},
 }) {
   const actor = document.createElement('div');
   actor.className = 'pet-actor';
@@ -264,7 +266,16 @@ export function createController({
     setHover(isOverPet(e.clientX, e.clientY));
   }
 
+  // A right-click on the pet opens the menu; it never pets it or starts a drag (those only
+  // take the left button). Not while the pet is being carried.
+  function onContextMenu(e) {
+    e.preventDefault();
+    if (drag?.active || !isOverPet(e.clientX, e.clientY)) return;
+    onMenu();
+  }
+
   view.element.addEventListener('pointerdown', onPointerDown);
+  view.element.addEventListener('contextmenu', onContextMenu);
   window.addEventListener('pointermove', onPointerMove);
   window.addEventListener('pointerup', onPointerUp);
   window.addEventListener('pointercancel', onPointerUp);
@@ -326,6 +337,7 @@ export function createController({
       clearTimeout(landingTimer);
       resizeObserver.disconnect();
       view.element.removeEventListener('pointerdown', onPointerDown);
+      view.element.removeEventListener('contextmenu', onContextMenu);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerUp);
