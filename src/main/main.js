@@ -1,5 +1,5 @@
 // Electron main process: app lifecycle, the pet window and its IPC.
-import { app, ipcMain, dialog, powerMonitor, globalShortcut, shell } from 'electron';
+import { app, ipcMain, dialog, powerMonitor, globalShortcut, shell, Menu, screen } from 'electron';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { randomBytes } from 'node:crypto';
@@ -51,6 +51,9 @@ const state = {
   testFolderPicks: [],
   // In test mode, launch-at-login changes are recorded here instead of applied.
   loginItemCalls: [],
+  // In test mode, the menus a right-click on the pet would open are recorded here
+  // (their labels and how they'd open) instead of popping up.
+  petMenuCalls: [],
   // In test mode, settings saves can be slowed down to show races (a slow disk), or made
   // to fail (a settings file locked for too long).
   testSaveDelayMs: 0,
@@ -128,6 +131,24 @@ const BATTERY_SETTINGS_URL = 'ms-settings:batterysaver';
 function openBatterySettings() {
   if (testing) state.batterySettingsCalls.push(BATTERY_SETTINGS_URL);
   else if (process.platform === 'win32') shell.openExternal(BATTERY_SETTINGS_URL).catch(() => {});
+}
+
+/**
+ * A right-click on the pet: the tray icon's menu, built from the same template so the two
+ * always match. On Windows it opens through the tray icon (as a left click on the icon
+ * does), which copes with the pet's window never taking focus; elsewhere it pops up over
+ * the pet's window, at the pointer.
+ */
+function showPetMenu() {
+  const template = buildTrayMenu(trayState(), actions);
+  const via = process.platform === 'win32' && state.tray ? 'tray' : 'window';
+  if (testing) {
+    state.petMenuCalls.push({ labels: template.map((item) => item.label ?? '---'), via });
+    return;
+  }
+  const menu = Menu.buildFromTemplate(template);
+  if (via === 'tray') state.tray.tray.popUpContextMenu(menu, screen.getCursorScreenPoint());
+  else if (state.petWindow && !state.petWindow.win.isDestroyed()) menu.popup({ window: state.petWindow.win });
 }
 
 /** "A different pet every day": switches to today's pet if it isn't showing already. */
@@ -330,6 +351,11 @@ function registerIpc() {
   ipcMain.on('pet:interactive', (event, over) => {
     if (!fromPetWindow(event) || typeof over !== 'boolean') return;
     state.petWindow.setInteractive(over);
+  });
+  // A right-click on the pet. It takes no input: the page can only ask for the menu.
+  ipcMain.on('pet:open-menu', (event) => {
+    if (!fromPetWindow(event)) return;
+    showPetMenu();
   });
   // The pet is picked up (true) or has landed again (false).
   ipcMain.on('pet:lifted', (event, lifted) => {

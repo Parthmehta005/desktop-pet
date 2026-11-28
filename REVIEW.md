@@ -1,9 +1,11 @@
 # Review checklist
 
-This is the definition of done for each milestone in [ROADMAP.md](ROADMAP.md). At the end
-of every milestone I run **§1 (the universal gate)** and **that milestone's section in §2**,
-then record the result in **§4 (review log)**. A milestone isn't `Done` until every box in
-both sections is ticked, or an exception is written in the log with the reason.
+This is the definition of done for each milestone in [ROADMAP.md](ROADMAP.md), and for
+each change after M13. At the end of every milestone I run **§1 (the universal gate)** and
+**that milestone's section in §2**, then record the result in **§4 (review log)**. A
+milestone isn't `Done` until every box in both sections is ticked, or an exception is
+written in the log with the reason. Changes after M13 run §1 (and a §2 section if they
+have one), and reach `main` through a pull request (§1 H).
 
 §3 lists the checks that need a person on a real Windows machine. Those happen once the
 app is complete.
@@ -74,6 +76,17 @@ app is complete.
 ### G. Hand-off
 - [ ] A short report: what was built, the test results, what couldn't be verified on
       Linux, and any known issues or backlog items it produced.
+
+### H. Pull request and merge (every change after M13, your default since 2026-11-28)
+- [ ] The work is on its own branch off the latest `main` (`feat/<name>` or
+      `fix/<name>`), not on `main` or the session's working branch.
+- [ ] A pull request into `main` says what changed, why, and how it was tested.
+- [ ] CI is green on the pull request's head: the push run and the pull request run.
+      Anything CI caught was fixed on the branch in a new commit, never by skipping or
+      disabling a test, and CI was green again afterwards.
+- [ ] The review commit (this log row, ROADMAP `Done`) is on the branch, with green CI.
+- [ ] Merged with a merge commit, and CI on `main` finished green after the merge.
+- [ ] The session's working branch is fast-forwarded to `main`, and you were told.
 
 ---
 
@@ -347,6 +360,8 @@ These can't be done from Linux or fully from CI.
 14. Pick the pet up and carry it to the top of the screen: it follows the pointer all the
     way, drops back to the taskbar when you let go, and the screen behind works as normal
     afterwards. Move the Opacity slider in Settings and the pet fades as you do.
+15. Right-click the pet: the same menu as the tray icon opens by the pointer, its items
+    work, and clicking elsewhere or pressing Esc closes it.
 
 ---
 
@@ -374,3 +389,4 @@ column.
 | CI plans | `dbfc672` | 2026-11-28 | Pass | 483/483 | 82/82 | 73/73 | Pass: full plan, every job | Pass: full plan, both Windows jobs at the same time | Asked for after M13: CI that runs only the checks a commit needs, with no risk. The first after-M13 change, with Conventional Commits and no milestone number. Each of the five commits passes every suite on its own. Checked live on GitHub, one case each: `41fdb25` (code) took the full plan and every job ran, in 4m09s instead of about 6 (the Windows app tests 2m40s and the installer 3m59s now run at the same time). `dbfc672` (docs only) took the docs plan: lint and unit tests on Ubuntu and Windows, the rest skipped, 55s. `main` fast-forwarded to `dbfc672` took the none plan: nothing more ran, 10s. Before that, the planner was run against this repository's real history, and its tests cover the rest with real git histories: a rename into `docs/`, a merge as a pull request sees it, a commit that passed on another branch, a failed or cancelled run, a run by hand, and GitHub being unreachable. Every case that could hide a problem comes out as full. The workflow test fails if a check is dropped, if a job doesn't wait for the plan, or if an empty or unknown plan would skip anything; I broke it each of those ways to see it fail. A guard test fails if docs are ever shipped, or read by the app or by the suites the docs plan skips. Locally, Node's `fetch` reached GitHub without the proxy and hit the anonymous rate limit; the planner fell back to full, as it should. CI uses the run's token. Not checked live: a pull request run (no pull request was opened), which the tests cover |
 | New pet lineup | `a1d5374` | 2026-11-28 | Pass | 485/485, 3 runs in a row | 75/75, 3 runs in a row | 73/73, 3 runs in a row | Pass: full plan, every job (push and pull request runs) | Pass: full plan, both Windows jobs (push and pull request runs) | Asked for after the CI change: you found the six pets too alike, picked three of eleven concepts (Maple recoloured sky blue as a "Blue panda", Hum as it was, Mango in light and dark green with purple), and kept Mochi and Pip. Biscuit, Axo, Bolt and Nimbus are removed; nobody uses the app yet, so there's no migration, and a new test checks a saved removed pet falls back to Mochi with the other settings kept. Built on `feat/new-pets` and merged through pull request #1, as you asked. Each of the three commits passes every suite on its own, then three full runs in a row were green with every log kept. I looked at all 19 states of each new pet on light and dark backgrounds, at the settings window with its five cards in one row, and at the new README picture. Found while building: the new pets' wings and tail are their `tail` part, and their own tail animation would have kept running while asleep or in a meeting, because pets.css comes after the shared rules with selectors no more specific (the removed corgi's tail had that problem too). Each new pet now says what happens then, and a test checks every pet with its own tail animation does. Mango's wings first reached x = 20, outside the shared footprint (26 to 182); they were drawn in to 28 before the footprint test ran. The browser suite has 7 tests per pet, so 7 fewer than before; none were skipped. Both pull request CI runs took the full plan, the first live pull request run of the new CI plans |
 | Drag higher and opacity | `7f80325` | 2026-11-28 | Pass | 487/487, 3 runs in a row | 75/75, 3 runs in a row | 78/78, 3 runs in a row | Pass: full plan, every job (push and pull request runs) | Pass: full plan, both Windows jobs, including the new carrying and opacity tests (push and pull request runs) | Asked for after the new pets: you couldn't drag the pet above a certain height, and wanted an opacity slider like size and speed. You were right about the drag: the pet's window is only as tall as the pet plus room for bubbles (250 px at normal size) and dragging stopped at its top, about 110 px up. Now the window fills the work area while the pet is carried or falling, keeping its bottom edge, and goes back to a strip once the pet lands, or if the page reloads or crashes mid-carry. The carrying test fails without the fix. Opacity is a new slider (20% to 100%, default 100%, never lower so the pet can't vanish by accident) that stacks with the meeting fade. Merged through pull request #2. Each of the four commits passes every suite on its own, then three full runs in a row were green with every log kept. I looked at the settings window with the new slider. Also fixed: the README's settings reference still listed the four removed pets. Not checkable here: carrying the pet with a real mouse on a Windows desktop (CI runs the same Electron tests on Windows); added as step 14 of §3 |
+| Right-click menu | `195d603` | 2026-11-28 | Pass | 487/487, 3 runs in a row | 76/76, 3 runs in a row | 82/82, 3 runs in a row | Pass: full plan, every job (push and pull request runs) | Pass: full plan, both Windows jobs; the menu test saw it open through the tray icon (push and pull request runs) | Asked for after the opacity change: a right-click on the pet did nothing (you were right), and now opens the same menu as the tray icon, built from the same template. On Windows it opens through the tray icon, which suits a window that never takes focus; elsewhere over the pet's window. The first change built with your new default flow, now written into CLAUDE.md and REVIEW.md §1 H: its own branch, pull request #3, green CI on both runs, then merge and green CI on main. Each of the three commits passes every suite on its own, then three full runs in a row were green with every log kept. The main menu test fails without the change. Seeing the real menu pop up on a Windows desktop needs a person: step 15 of §3 |

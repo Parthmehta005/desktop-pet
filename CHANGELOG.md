@@ -11,6 +11,7 @@ fixes.
 ### Added
 - An Opacity slider in Settings, under Your pet: make the pet see-through, from 100%
   down to 20%.
+- Right-click the pet for the same menu as the tray icon.
 
 ### Changed
 - A new lineup of five pets. Mochi the cat and Pip the penguin stay, and three new ones

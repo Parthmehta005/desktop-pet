@@ -107,6 +107,17 @@ test('the pet cannot be dragged or dropped outside the stage', async ({ page }) 
   expect(end.x).toBeLessThanOrEqual(end.width - end.petSize);
 });
 
+test('a right-click on the pet neither pets it nor picks it up', async ({ page }) => {
+  await openStage(page, '?time=12:00');
+  const c = await petCenter(page);
+  await page.mouse.click(c.x, c.y, { button: 'right' });
+  await page.waitForTimeout(300);
+  const s = await snapshot(page);
+  expect(s.history).not.toContain('petted');
+  expect(s.dragging).toBe(false);
+  expect(s.lift).toBe(0);
+});
+
 test('hovering over the pet is reported, and moving away clears it', async ({ page }) => {
   await openStage(page, '?time=12:00');
   const strip = await page.locator('#strip').boundingBox();

@@ -19,6 +19,11 @@ test('the quick guide works as written, from setup to uninstalling the hooks', a
   // (The window appears once its page has drawn, a moment after the app has started.)
   await expect.poll(() => app.evaluate(() => globalThis.__desktopPet.state.petWindow.win.isVisible())).toBe(true);
   expect(await menu(app)).toEqual(expect.arrayContaining(['Install Claude Code hooks', 'Settings...', 'Quit Desktop Pet']));
+  // ...or right-click the pet for the same menu.
+  const box = await pet.locator('.pet-actor .pet-view').boundingBox();
+  await pet.mouse.click(box.x + box.width / 2, box.y + box.height * 0.6, { button: 'right' });
+  await expect.poll(() => app.evaluate(() => globalThis.__desktopPet.state.petMenuCalls.length)).toBe(1);
+  expect(await app.evaluate(() => globalThis.__desktopPet.state.petMenuCalls[0].labels)).toEqual(await menu(app));
 
   // Step 3: Install Claude Code hooks, and the menu says connected.
   await click(app, 'Install Claude Code hooks');

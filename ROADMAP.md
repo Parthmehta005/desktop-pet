@@ -43,6 +43,7 @@ with you first, built in small commits (with Conventional Commits prefixes such 
 | CI runs only the checks a commit needs, with no risk (see below) | 2026-11-28 | Done |
 | A new pet lineup: Mochi, Pip, Maple, Hum and Mango (see below) | 2026-11-28 | Done |
 | Drag the pet higher, and a pet opacity setting (see below) | 2026-11-28 | Done |
+| Right-click the pet for the tray menu (see below) | 2026-11-28 | Done |
 
 **CI runs only the checks a commit needs.** Every code change still gets every test on
 Linux and Windows; time is saved only where nothing can break:
@@ -89,6 +90,18 @@ concepts. The lineup becomes five: Mochi and Pip stay, and three new ones join.
 - Planned commits: `docs:` this plan; `fix:` drag the pet higher; `feat:` the opacity
   setting; `docs:` the README (also its settings reference, which still listed the
   removed pets); then the review.
+
+**Right-click the pet for the tray menu.** A right-click on the pet did nothing. Now it
+opens the same menu as the tray icon, built from the same template, so the two can't
+drift apart. On Windows it opens through the tray icon's own menu (the way the tray
+already opens it on a left click), which suits a window that never takes focus;
+elsewhere it pops up over the pet's window. Right-clicks anywhere but on the pet still
+pass through to whatever is behind it.
+- This is also the first change built with your default flow: its own branch
+  (`feat/right-click-menu`), a pull request, green CI, then merge (CLAUDE.md, REVIEW.md
+  §1 H).
+- Planned commits: `docs:` the default flow and this plan; `feat:` the right-click menu
+  with its tests; `docs:` the guide and README; then the review.
 
 ---
 
@@ -200,8 +213,9 @@ case) and WSL paths (`/mnt/c/...`).
   passing, so any commit can be checked out and tested on its own. Commit messages
   started with the milestone, for example `M3: add Pip the penguin`; after M13 they use
   Conventional Commits, for example `ci: split the Windows job`.
-- **Branch:** all work goes on `ccr-f206000e-0v0714` and is pushed when each milestone
-  finishes. No pull request unless asked.
+- **Branch:** until M13 all work went on `ccr-f206000e-0v0714`. Since 2026-11-28 your
+  default is a branch per change, merged into `main` through a pull request once CI is
+  green (REVIEW.md §1 H, and the flow in CLAUDE.md).
 - **Moving on:** when a milestone passes its gate, I record it, push, and start the next
   one. I stop and ask if a gate fails for a reason I can't fix, or if a decision comes up
   that's yours to make.
