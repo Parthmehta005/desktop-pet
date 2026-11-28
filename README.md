@@ -23,6 +23,7 @@ and [REVIEW.md](REVIEW.md).
 - **A pet on your desktop.** A transparent, frameless, always-on-top strip just above the
   taskbar. The pet walks around, and clicks pass through everywhere except the pet itself.
   Pick it up and carry it anywhere on the screen; let go and it drops back down.
+  Right-click it for the same menu as its tray icon.
 - **Make it yours.** Its size, walking speed and opacity are sliders in Settings.
 - **Reacts to Claude Code.** It sweats while Claude works (more with several sessions),
   is happy when Claude finishes, waves when Claude is waiting for permission or an
@@ -147,8 +148,8 @@ npm start
 
 The pet appears just above the taskbar and waves. Its tray icon sits by the clock
 (look under the **^** arrow if it's hidden; you can drag it out to keep it visible).
-Click it for the menu: hide the pet, pick a pet, pause reactions, try **Test
-reactions**, or open **Settings...**. Starting Desktop Pet again while it's running
+Click it, or right-click the pet, for the menu: hide the pet, pick a pet, pause
+reactions, try **Test reactions**, or open **Settings...**. Starting Desktop Pet again while it's running
 brings the pet back if it's hidden and opens its settings.
 
 **Ctrl+Alt+P** hides the pet and shows it again, from any app. Change the shortcut, or
