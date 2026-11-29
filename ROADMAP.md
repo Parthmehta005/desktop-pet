@@ -46,7 +46,7 @@ with you first, built in small commits (with Conventional Commits prefixes such 
 | Right-click the pet for the tray menu (see below) | 2026-11-28 | Done |
 | The pet's entrance, and new pets introducing themselves (see below) | 2026-11-29 | Done |
 | Idle moments: a butterfly, a ball, sitting and looking around (see below) | 2026-11-29 | Done |
-| A download page (see below) | 2026-11-29 | In progress |
+| A download page (see below) | 2026-11-29 | Done |
 
 **CI runs only the checks a commit needs.** Every code change still gets every test on
 Linux and Windows; time is saved only where nothing can break:
