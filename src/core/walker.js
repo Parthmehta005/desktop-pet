@@ -11,6 +11,10 @@
  * A mood can instead send the pet to one end of the strip (`goTo: 'right'`, for low
  * battery): it runs there at RUN_FACTOR times walking speed and stays, facing that way.
  *
+ * For its entrance the pet starts just off the left edge and runs in to a spot on the
+ * strip (`enterWalker`). It keeps running whatever the mood's speed, so a still mood
+ * can't leave it stuck off-screen; a mood with `goTo`, or being picked up, ends the run.
+ *
  * All functions are pure and return a new walker. Randomness comes from the `rng`
  * argument so tests can use a seeded generator.
  */
@@ -59,6 +63,8 @@ export function createWalker({ width, petWidth, x, facing = 1, rng = Math.random
     phase: 'walk',
     phaseLeftMs: between(rng, ...PHASE_MS.walk),
     moving: false,
+    // Where the entrance run stops, or null when the pet isn't running in.
+    enterTo: null,
   });
 }
 
@@ -81,7 +87,11 @@ function nextPhase(walker, rng) {
  */
 export function stepWalker(walker, { dtMs, speed = 1, walkSpeed = 1, goTo = null, rng = Math.random }) {
   const dt = Math.min(sane(dtMs, 0), MAX_STEP_MS);
-  if (goTo === 'right' || goTo === 'left') return runToEnd(walker, goTo, dt, walkSpeed);
+  if (goTo === 'right' || goTo === 'left') {
+    const run = walker.enterTo == null ? walker : Object.freeze({ ...walker, enterTo: null });
+    return runToEnd(run, goTo, dt, walkSpeed);
+  }
+  if (walker.enterTo != null) return runIn(walker, dt, walkSpeed);
   const factor = sane(speed, 0) * sane(walkSpeed, 0);
   if (dt === 0 || factor === 0) {
     return walker.moving ? Object.freeze({ ...walker, moving: false }) : walker;
@@ -117,14 +127,40 @@ function runToEnd(walker, end, dt, walkSpeed) {
   return Object.freeze({ ...walker, x, facing, moving });
 }
 
-/** The strip (or the pet) changed size: keep the pet inside it. */
+function runIn(walker, dt, walkSpeed) {
+  if (dt === 0) return walker;
+  const step = BASE_SPEED * RUN_FACTOR * Math.max(sane(walkSpeed, 1), 0.25) * (dt / 1000);
+  const x = Math.min(walker.x + step, walker.enterTo);
+  if (x < walker.enterTo) return Object.freeze({ ...walker, x, facing: 1, moving: true });
+  // Arrived: stand still for a moment before wandering on.
+  return Object.freeze({ ...walker, x, facing: 1, moving: false, enterTo: null, phase: 'pause', phaseLeftMs: PHASE_MS.pause[1] });
+}
+
+/**
+ * The pet's entrance: it starts just off the left edge of the strip, facing right, and
+ * runs in to `targetX` (kept inside the strip).
+ */
+export function enterWalker(walker, targetX) {
+  const target = clamp(targetX, walker.width, walker.petWidth);
+  return Object.freeze({ ...walker, x: -walker.petWidth, facing: 1, moving: true, enterTo: target });
+}
+
+/** True while the pet is running in for its entrance. */
+export function isEntering(walker) {
+  return walker.enterTo != null;
+}
+
+/** The strip (or the pet) changed size: keep the pet inside it (or, mid-entrance, its target). */
 export function resizeWalker(walker, width, petWidth = walker.petWidth) {
   const w = sane(width, walker.width);
   const pw = sane(petWidth, walker.petWidth);
+  if (walker.enterTo != null) {
+    return Object.freeze({ ...walker, width: w, petWidth: pw, enterTo: clamp(walker.enterTo, w, pw) });
+  }
   return Object.freeze({ ...walker, width: w, petWidth: pw, x: clamp(walker.x, w, pw) });
 }
 
-/** Puts the pet at `x` (e.g. where it was dropped), kept inside the strip. */
+/** Puts the pet at `x` (e.g. where it was dropped), kept inside the strip. Ends an entrance. */
 export function placeWalker(walker, x) {
-  return Object.freeze({ ...walker, x: clamp(x, walker.width, walker.petWidth) });
+  return Object.freeze({ ...walker, x: clamp(x, walker.width, walker.petWidth), enterTo: null });
 }

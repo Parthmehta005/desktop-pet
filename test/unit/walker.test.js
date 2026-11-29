@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  createWalker, stepWalker, resizeWalker, placeWalker, BASE_SPEED, MAX_STEP_MS,
+  createWalker, stepWalker, resizeWalker, placeWalker, enterWalker, isEntering, BASE_SPEED, MAX_STEP_MS, RUN_FACTOR,
 } from '../../src/core/walker.js';
 import { seededRandom } from '../../src/core/random.js';
 import { presentation } from '../../src/core/moods.js';
@@ -179,4 +179,42 @@ test('goTo respects the walking-speed setting, and walking resumes where it left
   const left = stepWalker(fast, { dtMs: 1000, goTo: 'left' });
   assert.equal(left.facing, -1);
   assert.ok(left.x < fast.x);
+});
+
+test('entrance: the pet starts just off the left edge, facing right, and runs in', () => {
+  const w = enterWalker(createWalker({ width: 1000, petWidth: 140, x: 500, rng: seededRandom(1) }), 300);
+  assert.equal(w.x, -140, 'just out of sight');
+  assert.equal(w.facing, 1);
+  assert.equal(isEntering(w), true);
+  const next = stepWalker(w, { dtMs: 500, speed: 1 });
+  assert.equal(next.x, -140 + BASE_SPEED * RUN_FACTOR * 0.5, 'at running speed');
+  assert.equal(next.moving, true);
+});
+
+test('entrance: it keeps running whatever the mood, and stops at its spot', () => {
+  let w = enterWalker(createWalker({ width: 1000, petWidth: 140, x: 0, rng: seededRandom(2) }), 300);
+  for (let i = 0; i < 20 && isEntering(w); i++) w = stepWalker(w, { dtMs: 250, speed: 0 });
+  assert.equal(isEntering(w), false, 'a still mood does not leave it off-screen');
+  assert.equal(w.x, 300);
+  assert.equal(w.moving, false);
+  assert.equal(w.phase, 'pause', 'it stands for a moment once it is in');
+  assert.ok(inBounds(w));
+});
+
+test('entrance: the spot is kept inside the strip, even when it shrinks mid-run', () => {
+  const w = enterWalker(createWalker({ width: 1000, petWidth: 140, rng: seededRandom(3) }), 5000);
+  assert.equal(w.enterTo, 860);
+  const smaller = resizeWalker(w, 600);
+  assert.equal(smaller.x, -140, 'still running in from off-screen');
+  assert.equal(smaller.enterTo, 460);
+});
+
+test('entrance: being picked up, or a mood that sends it somewhere, ends the run', () => {
+  const w = enterWalker(createWalker({ width: 1000, petWidth: 140, rng: seededRandom(4) }), 400);
+  const dropped = placeWalker(w, 200);
+  assert.equal(isEntering(dropped), false);
+  assert.equal(dropped.x, 200);
+  const called = stepWalker(w, { dtMs: 100, goTo: 'right' });
+  assert.equal(isEntering(called), false);
+  assert.equal(stepWalker(w, { dtMs: 0 }), w, 'no time, no change');
 });

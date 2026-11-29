@@ -6,9 +6,9 @@ A pet that walks along your taskbar and reacts to Claude Code, your coding and y
 
 1. **Get the app.** Download [DesktopPet-Setup.exe][setup] and run it. If Windows
    warns you, click **More info**, then **Run anyway**.
-2. **Find it.** The pet appears just above the taskbar. Its icon is in the tray by the
-   clock (click **^** if you can't see it). Click the icon, or right-click the pet, for
-   the menu.
+2. **Find it.** The pet runs in just above the taskbar and says hi. Its icon is in the
+   tray by the clock (click **^** if you can't see it). Click the icon, or right-click
+   the pet, for the menu.
 3. **Connect Claude Code.** Skip this if you don't use it. In the tray menu click
    **Install Claude Code hooks**, then start a new Claude Code session.
 4. **Optional.** Tray menu → **Settings...**:

@@ -146,11 +146,15 @@ npm start
 
 ### 2. Say hello
 
-The pet appears just above the taskbar and waves. Its tray icon sits by the clock
-(look under the **^** arrow if it's hidden; you can drag it out to keep it visible).
-Click it, or right-click the pet, for the menu: hide the pet, pick a pet, pause
-reactions, try **Test reactions**, or open **Settings...**. Starting Desktop Pet again while it's running
-brings the pet back if it's hidden and opens its settings.
+The pet runs in from the left, just above the taskbar, says hi by name, and gives you
+two tips: right-click it for its menu, and pick it up to carry it. Each pet you switch to
+for the first time introduces itself too.
+
+Its tray icon sits by the clock (look under the **^** arrow if it's hidden; you can drag
+it out to keep it visible). Click it, or right-click the pet, for the menu: hide the pet,
+pick a pet, pause reactions, try **Test reactions**, or open **Settings...**. Starting
+Desktop Pet again while it's running brings the pet back if it's hidden and opens its
+settings.
 
 **Ctrl+Alt+P** hides the pet and shows it again, from any app. Change the shortcut, or
 turn it off, in **Settings → System → Hide or show the pet**: click the box and press
@@ -318,6 +322,7 @@ If you edit the file by hand:
 | Start when I sign in | `launchAtLogin` | `false` | |
 | Turn off hardware acceleration | `disableHardwareAcceleration` | `false` | Takes effect after restarting the pet |
 | (not shown) | `hookToken` | Made on first run | The hooks' private token. Don't share it |
+| (not shown) | `metPets` | `[]` | The pets that have introduced themselves; each does it once |
 | (not shown) | `version` | `1` | Settings file format |
 
 ## App rules
@@ -458,6 +463,7 @@ There are two pages:
     come back, lock, unlock), coding (file edits, commits), apps (Spotify, a Zoom
     meeting, a Steam game, YouTube, a fullscreen game), and the battery (low battery,
     plug in).
+  - **Introduce itself:** replays the entrance a pet makes the first time you meet it.
   - **Click, drag and drop:** click the pet to pet it. Drag it to carry it around, and let
     go to drop it. (On the desktop you can carry it anywhere up the screen; here it stays
     on the stage.)
@@ -467,7 +473,8 @@ There are two pages:
     the clock.
 
 The stage also accepts URL options, for example
-`stage.html?pet=bee&speed=60&wallpaper=dark&time=00:45`.
+`stage.html?pet=bee&speed=60&wallpaper=dark&time=00:45`. Add `&intro=1` to start with the
+pet's entrance, as on a new install.
 
 ## Development and tests
 

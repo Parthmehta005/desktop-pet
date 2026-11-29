@@ -2,9 +2,10 @@
 // every event the desktop app reacts to and a clock you can speed up.
 //
 // Query parameters: pet=<id>, speed=<1|10|60|600|3600>, wallpaper=dark, time=HH:MM (start the
-// clock at that time today; tests use it so results don't depend on when they run)
+// clock at that time today; tests use it so results don't depend on when they run), intro=1
+// (start with the pet's entrance, as on a new install)
 import { PET_DEFINITIONS, getPet } from '../src/renderer/pets/index.js';
-import { createController } from '../src/renderer/controller.js';
+import { createController, FIRST_HINTS } from '../src/renderer/controller.js';
 import { MOODS } from '../src/core/moods.js';
 
 const stage = document.getElementById('stage');
@@ -117,6 +118,7 @@ const GROUPS = [
   ]],
   ['Pet', [
     ['pet', 'Pet it', () => send({ type: 'pet' })],
+    ['intro', 'Introduce itself', () => controller.introduce({ hints: FIRST_HINTS })],
   ]],
   ['Battery', [
     ['battery-low', 'Low battery', () => {
@@ -217,7 +219,9 @@ function updateStatus() {
 setInterval(updateStatus, 200);
 updateStatus();
 
-send({ type: 'app-start' });
+// intro=1 starts the way a brand-new install does: the pet runs in and introduces itself.
+if (params.get('intro') === '1') controller.introduce({ hints: FIRST_HINTS, event: { type: 'app-start' } });
+else send({ type: 'app-start' });
 
 // For tests and curious developers.
 window.__stage = { controller, clock, sessions, you, battery };

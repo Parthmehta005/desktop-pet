@@ -102,3 +102,11 @@ test('nonsense idle times are ignored', () => {
   assert.equal(h.mood(), 'wander');
   assert.equal(h.state.user.idleSeconds, 0);
 });
+
+test('greet: a pet that has just introduced itself says hello', () => {
+  const h = harness();
+  h.send({ type: 'greet' });
+  assert.equal(h.mood(), 'greeting');
+  h.advance(3 * SECOND);
+  assert.equal(h.mood(), 'wander', 'for the usual 3s');
+});

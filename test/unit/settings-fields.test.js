@@ -9,7 +9,7 @@ test('every user-facing setting appears exactly once in the settings window', ()
   const shown = SECTIONS.flatMap((s) => s.fields);
   assert.equal(new Set(shown).size, shown.length, 'no setting appears twice');
   assert.deepEqual([...shown].sort(), CONFIG_KEYS.filter((k) => !CONFIG_SCHEMA[k].internal).sort());
-  assert.deepEqual(HIDDEN_FIELDS, ['hookToken']);
+  assert.deepEqual(HIDDEN_FIELDS, ['hookToken', 'metPets']);
 });
 
 test('every field has a label, a known control, and a control that fits its type', () => {

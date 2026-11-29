@@ -11,16 +11,26 @@ async function openPet(userData) {
   return { app, page };
 }
 
-/** The defaults, plus the hook token the app makes on first run. */
+/**
+ * The defaults, plus what the first run adds: a new hook token, and Mochi as a pet met
+ * (it has just introduced itself).
+ */
 function expectDefaultsWithToken(saved) {
   expect(saved.hookToken).toMatch(/^[0-9a-f]{48}$/);
-  expect({ ...saved, hookToken: '' }).toEqual(defaultConfig());
+  expect(saved.metPets).toEqual(['cat']);
+  expect({ ...saved, hookToken: '', metPets: [] }).toEqual(defaultConfig());
 }
+
+/** The first run is saved: the hook token is made and Mochi is remembered as met. */
+const firstRunSaved = (app) => expect.poll(() => app.evaluate(() => {
+  const { config } = globalThis.__desktopPet.state.store;
+  return config.hookToken !== '' && config.metPets.includes('cat');
+})).toBe(true);
 
 test('first run writes config.json with the defaults (and a new hook token)', async () => {
   const userData = await tempUserData();
   const { app } = await openPet(userData);
-  await expect.poll(() => app.evaluate(() => globalThis.__desktopPet.state.store.config.hookToken)).not.toBe('');
+  await firstRunSaved(app);
   await app.close();
   expectDefaultsWithToken(JSON.parse(await readFile(path.join(userData, 'config.json'), 'utf8')));
 });
@@ -30,7 +40,7 @@ test('a corrupt config.json is moved aside and the pet still starts', async () =
   await writeFile(path.join(userData, 'config.json'), '{ definitely not json', 'utf8');
   const { app, page } = await openPet(userData);
   await expect(page.locator('.pet-view')).toHaveAttribute('data-pet', 'cat');
-  await expect.poll(() => app.evaluate(() => globalThis.__desktopPet.state.store.config.hookToken)).not.toBe('');
+  await firstRunSaved(app);
   await app.close();
   const files = await readdir(userData);
   expect(files.some((f) => /^config\.corrupt-\d+\.json$/.test(f))).toBe(true);
