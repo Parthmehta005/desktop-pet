@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Desktop Pet</title>
+  <meta name="description" content="A tiny friend that walks along your Windows taskbar, naps when you step away and keeps you company while you work. Free.">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./src/renderer/pet.css">
+  <link rel="stylesheet" href="./src/renderer/animations.css">
+  <link rel="stylesheet" href="./src/renderer/pets/pets.css">
+  <link rel="stylesheet" href="./site.css">
+  <script type="module" src="./site.js"></script>
+</head>
+<body>
+  <header class="top wrap">
+    <a class="brand" href="./">Desktop Pet</a>
+    <a class="code-link" href="https://github.com/Parthmehta005/desktop-pet">Code on GitHub</a>
+  </header>
+
+  <main>
+    <section class="hero wrap" aria-labelledby="title">
+      <div class="hero-text">
+        <h1 id="title">A tiny friend for your taskbar</h1>
+        <p class="lead">Desktop Pet walks along the bottom of your screen, naps when you step away, and keeps you company while you work. It stays out of your way: clicks anywhere but the pet reach your apps as usual.</p>
+        <div class="get">
+          <a class="download" id="download" href="https://github.com/Parthmehta005/desktop-pet/releases/latest/download/DesktopPet-Setup.exe">Download for Windows</a>
+          <p class="fine">Free · Windows 10 and 11 · <a href="https://github.com/Parthmehta005/desktop-pet/releases">All versions</a></p>
+          <p class="not-windows" id="not-windows" hidden>Desktop Pet runs on Windows. Open this page on your PC to download it.</p>
+        </div>
+      </div>
+
+      <div class="demo">
+        <div class="desk" aria-label="A pretend desktop with a pet walking along the taskbar">
+          <div class="strip" id="strip"></div>
+          <div class="taskbar" aria-hidden="true">
+            <span class="start"></span><span></span><span></span><span></span>
+            <span class="tray"></span>
+          </div>
+        </div>
+        <div class="chooser" role="group" aria-label="Choose a pet" id="chooser"></div>
+        <p class="hint">Try it: click the pet, pick it up and drop it, or choose another one.</p>
+      </div>
+    </section>
+
+    <section class="features wrap" aria-labelledby="what">
+      <h2 id="what">What it does</h2>
+      <div class="cards">
+        <article class="card" data-pet="bat" data-state="working">
+          <div class="card-pet"></div>
+          <h3>Keeps you company</h3>
+          <p>Types along on a tiny laptop while you work, and sweats when things get busy.</p>
+        </article>
+        <article class="card" data-pet="cat" data-state="sleeping">
+          <div class="card-pet"></div>
+          <h3>Naps when you step away</h3>
+          <p>Falls asleep when you're idle or lock the screen, and says hi when you're back.</p>
+        </article>
+        <article class="card" data-pet="bee" data-state="vibing">
+          <div class="card-pet"></div>
+          <h3>Notices what you're up to</h3>
+          <p>Headphones for music, popcorn for videos, a controller for games, and quiet in meetings.</p>
+        </article>
+        <article class="card" data-pet="bluepanda" data-state="ball">
+          <div class="card-pet"></div>
+          <h3>Plays on its own</h3>
+          <p>Every few minutes it chases a butterfly, plays with a ball, or sits and looks around.</p>
+        </article>
+        <article class="card" data-pet="penguin" data-state="low-battery">
+          <div class="card-pet"></div>
+          <h3>Looks out for you</h3>
+          <p>Panics when your laptop battery is nearly empty, and reminds you to take a break.</p>
+        </article>
+        <article class="card" data-pet="bee" data-state="petted">
+          <div class="card-pet"></div>
+          <h3>Loves a bit of attention</h3>
+          <p>Click it for hearts, carry it anywhere, or right-click it for its menu.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="claude wrap" aria-labelledby="claude-title">
+      <div class="claude-pet" data-pet="cat" data-state="alert"></div>
+      <div>
+        <h2 id="claude-title">Use Claude Code? It notices.</h2>
+        <p>Connect it from the pet's menu and it sweats while Claude works, waves "Need you!" when Claude is waiting for you, and says "Done!" when it finishes. Everything else works without it.</p>
+      </div>
+    </section>
+
+    <section class="steps wrap" aria-labelledby="setup">
+      <h2 id="setup">Set it up in a minute</h2>
+      <ol>
+        <li>
+          <h3>Download and run it</h3>
+          <p>Get <a href="https://github.com/Parthmehta005/desktop-pet/releases/latest/download/DesktopPet-Setup.exe">DesktopPet-Setup.exe</a> and open it.</p>
+        </li>
+        <li>
+          <h3>If Windows asks, let it run</h3>
+          <p>Windows may say it protected your PC, because the app isn't signed yet. Click <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+          <div class="mock" aria-hidden="true">
+            <span class="mock-title">Windows protected your PC</span>
+            <span class="mock-line"></span><span class="mock-line short"></span>
+            <span class="mock-link">More info</span>
+            <span class="mock-button">Run anyway</span>
+          </div>
+        </li>
+        <li>
+          <h3>Say hi</h3>
+          <p>Your pet runs in above the taskbar and introduces itself. Right-click it for its menu and settings.</p>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="foot wrap">
+    <p>Desktop Pet is free and open source, for Windows 10 and 11. <a href="https://github.com/Parthmehta005/desktop-pet">See the code</a> or <a href="https://github.com/Parthmehta005/desktop-pet/releases">every version</a>.</p>
+  </footer>
+</body>
+</html>

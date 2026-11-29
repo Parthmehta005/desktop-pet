@@ -19,15 +19,29 @@ for (const [kind, prop] of [['butterfly', '.prop-butterfly'], ['ball', '.prop-ba
   });
 }
 
+// How far the pet walks in `ms`, counting every frame's step. Where it ends up isn't
+// enough: near the end of the stage it turns around, and can end up close to where it began.
+const travelled = (page, ms) => page.evaluate((ms) => new Promise((resolve) => {
+  const { controller } = window.__stage;
+  let last = controller.snapshot().x;
+  let total = 0;
+  const end = performance.now() + ms;
+  const step = () => {
+    const { x } = controller.snapshot();
+    total += Math.abs(x - last);
+    last = x;
+    if (performance.now() < end) requestAnimationFrame(step);
+    else resolve(total);
+  };
+  requestAnimationFrame(step);
+}), ms);
+
 test('the pet moves while chasing the butterfly or the ball, and sits still to look around', async ({ page }) => {
   await ready(page);
   const moved = async (kind) => {
     await page.locator(`button[data-action="moment-${kind}"]`).click();
     await expect(page.locator('.pet-view')).toHaveAttribute('data-state', kind);
-    const a = (await snapshot(page)).x;
-    await page.waitForTimeout(1200);
-    const b = (await snapshot(page)).x;
-    return Math.abs(b - a);
+    return travelled(page, 1200);
   };
   expect(await moved('ball')).toBeGreaterThan(10);
   await expect.poll(async () => (await snapshot(page)).mood, { timeout: 10_000 }).toBe('wander');

@@ -52,7 +52,7 @@ export default [
   },
   {
     // Code that runs in a web page: the renderer and the preview page.
-    files: ['src/renderer/**/*.js', 'preview/**/*.js'],
+    files: ['src/renderer/**/*.js', 'preview/**/*.js', 'site/**/*.js'],
     languageOptions: { globals: { ...globals.browser } },
   },
   {

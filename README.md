@@ -9,6 +9,10 @@ Claude needs you, and falls asleep when you step away.
 **Download for Windows:** [DesktopPet-Setup.exe](https://github.com/Parthmehta005/desktop-pet/releases/latest/download/DesktopPet-Setup.exe)
 (always the newest version; [all versions](https://github.com/Parthmehta005/desktop-pet/releases), [what's new](CHANGELOG.md)).
 
+**Telling friends?** Send them the download page,
+<https://parthmehta005.github.io/desktop-pet/>: a live pet to play with, the download
+button and the setup steps (see [Download page](#download-page)).
+
 ![Mochi the cat sweating over its laptop while two Claude Code sessions work](docs/images/stage.webp)
 
 Quick links: [Windows setup](#windows-setup) · [Connecting Claude Code](#connecting-claude-code)
@@ -456,9 +460,10 @@ npm run preview
 ```
 
 Then open <http://127.0.0.1:4173/preview/>. The preview server only serves the
-`preview/` and `src/` folders, and only to your own machine.
+`preview/`, `site/` and `src/` folders, and only to your own machine.
 
-There are two pages:
+There are two pages, plus the [download page](#download-page) at
+<http://127.0.0.1:4173/site/>:
 
 - **Gallery** (`/preview/`): every pet in all 22 animation states, each labelled with
   what triggers it.
@@ -498,11 +503,13 @@ src/renderer/   What you see: the pet rig, the five pets, props, animations, the
 src/main/       Electron main process: lifecycle, the pet window, the app:// protocol
                 and security, config storage, the tray, and the event bus
 preview/        Browser preview pages (gallery and stage)
+site/           The download page, published with GitHub Pages
 assets/         Icons (SVG sources and rendered PNGs)
 docs/images/    The pictures in this README
-scripts/        Preview server, icon builder, Electron test runner, hooks command line
+scripts/        Preview server, icon builder, Electron test runner, hooks command line,
+                CI plan, release helpers, download page builder
 test/unit/      node:test unit tests
-test/browser/   Playwright tests against the preview pages
+test/browser/   Playwright tests against the preview pages and the download page
 test/electron/  Playwright tests that launch the real app
 test/packaged/  Playwright tests that launch the built app
 ```
@@ -512,7 +519,7 @@ test/packaged/  Playwright tests that launch the built app
 | Command | What it does |
 |---|---|
 | `npm start` | Runs the desktop app |
-| `npm run preview` | Serves the browser preview at http://127.0.0.1:4173/preview/ |
+| `npm run preview` | Serves the browser preview at http://127.0.0.1:4173/preview/, and the download page at /site/ |
 | `npm run lint` | ESLint |
 | `npm test` | Unit tests |
 | `npm run test:browser` | Browser tests (starts the preview server itself) |
@@ -523,6 +530,7 @@ test/packaged/  Playwright tests that launch the built app
 | `npm run dist:win` | Builds the Windows installer and portable app (on Windows) |
 | `npm run dist:dir` | Builds the unpacked app for the current OS |
 | `npm run test:packaged` | Tests the built app (after `dist:dir` or `dist:win`) |
+| `node scripts/build-site.js <folder>` | Builds the download page into a folder, as GitHub Pages publishes it |
 
 The tests never touch your real settings. Each Electron test launches the app with its
 own temporary settings folder, through the `DESKTOP_PET_USER_DATA` environment variable.
@@ -562,7 +570,8 @@ Skipping is only ever safe, never a guess:
 - To run everything anyway, open **Actions** → **CI** → **Run workflow**.
 
 The separate **Release** workflow builds and publishes a version: see
-[Versions and releases](#versions-and-releases).
+[Versions and releases](#versions-and-releases). The **Pages** workflow publishes the
+[download page](#download-page).
 
 ### Versions and releases
 
@@ -595,6 +604,27 @@ starts it, for that commit.
 
 `node scripts/release.js check v1.2.0` runs the tag checks locally, and
 `node scripts/release.js notes 1.2.0` prints the release notes.
+
+### Download page
+
+<https://parthmehta005.github.io/desktop-pet/> is the page to send friends. It lives in
+`site/` and runs the app's own code: a pet runs in along a pretend taskbar, and visitors
+can pet it, carry it and switch pets. Below are the download button (the same
+`releases/latest` link as above, so it always gets the newest release), cards of live
+pets showing what it does, a short Claude Code section and the setup steps. It loads
+nothing from other sites and has no tracking. Try it locally with `npm run preview` at
+<http://127.0.0.1:4173/site/>.
+
+`scripts/build-site.js` builds it by following every link, script, import and stylesheet
+from `site/index.html`, and copies only those files: `site/`, and the parts of
+`src/core` and `src/renderer` the page loads, never the main process. It stops if a file
+is missing. A browser test loads that build the way GitHub Pages serves it.
+
+The **Pages** workflow builds the page on every pull request. Once CI has passed on a
+push to `main`, it publishes the commit CI tested; you can also run it on `main` from
+**Actions** → **Pages** → **Run workflow**. It needs one setting, once: **Settings** →
+**Pages** → **Build and deployment** → **Source: GitHub Actions**. Until then it builds
+the page and skips publishing, with a note in the run.
 
 ## Troubleshooting
 

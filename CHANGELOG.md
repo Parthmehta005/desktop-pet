@@ -17,6 +17,8 @@ fixes.
 - Idle moments: every few minutes, when nothing else is going on, the pet chases a
   butterfly, plays with a ball, or sits and looks around. Turn them off with Little idle
   moments in Settings.
+- A download page to send friends, with a live pet to play with:
+  <https://parthmehta005.github.io/desktop-pet/>.
 
 ### Changed
 - A new lineup of five pets. Mochi the cat and Pip the penguin stay, and three new ones

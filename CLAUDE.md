@@ -123,6 +123,11 @@ same commit whenever a decision, convention or command changes.
   - Refuses to touch malformed JSON.
 - **Tests never touch the user's real `~/.claude` or app data.** Use a temporary HOME
   and a temporary `userData`.
+- **Download page:** `site/` loads the app's code from `./src/` (`src/core` and
+  `src/renderer` only). `scripts/build-site.js` copies just what it loads, and the Pages
+  workflow publishes it after CI passes on `main`. No requests to other sites, no
+  tracking, no personal names. Pages must be set once to "GitHub Actions" in the repo's
+  settings; until then the workflow builds without publishing.
 
 ## Commands
 Each is added by the milestone shown.
@@ -131,7 +136,7 @@ Each is added by the milestone shown.
 |---|---|---|
 | `npm run lint` | M1 | ESLint |
 | `npm test` | M1 | Unit tests (`node:test`) |
-| `npm run preview` | M2 | Serves the browser preview page |
+| `npm run preview` | M2 | Serves the browser preview page, and the download page at `/site/` |
 | `npm run test:browser` | M2 | Playwright tests against the preview |
 | `npm start` | M5 | Runs the Electron app |
 | `npm run test:electron` | M5 | Electron tests under `xvfb-run` |
@@ -143,6 +148,7 @@ Each is added by the milestone shown.
 | `npm run test:packaged` | M9 | Playwright tests against the built app (after `dist:dir` or `dist:win`) |
 | `node scripts/release.js check vX.Y.Z` / `notes X.Y.Z` | M13 | Checks a release tag against `package.json` and the changelog / prints its release notes |
 | `node scripts/ci-plan.js` | CI plans | CI's first job: picks `full`, `docs` or `none` (README "CI") |
+| `node scripts/build-site.js <dir>` | Download page | Builds `site/` into `<dir>` as GitHub Pages publishes it |
 
 ## Windows notes
 - Replacing a file by renaming over it fails for a moment on Windows while anything else
