@@ -73,7 +73,7 @@ same commit whenever a decision, convention or command changes.
   `/mnt/c/...` paths and documenting the WSL networking step.
 - **Art:** an SVG rig with shared part names, animated with CSS, using only `transform`
   and `opacity`. No pixel art, no bitmaps.
-- **5 pets, all 19 states each:** `cat` Mochi, `penguin` Pip, `bluepanda` Maple (sky
+- **5 pets, all 22 states each** (the three idle moments came after M13): `cat` Mochi, `penguin` Pip, `bluepanda` Maple (sky
   blue, a bubbly ringed tail), `bee` Hum (round, striped, buzzing wings) and `bat` Mango
   (light and dark green, purple wings). The user picked these after M13; Biscuit, Axo,
   Bolt and Nimbus were removed, and a saved removed pet falls back to Mochi.

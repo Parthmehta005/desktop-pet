@@ -54,7 +54,7 @@ and [REVIEW.md](REVIEW.md).
 | Fruit bat | Mango | A green fruit bat with big ears, purple wings and a little fang |
 
 Pick one in **Settings → Your pet** or from the tray's **Pet** menu, or turn on **A
-different pet every day**. Every pet has all 19 animations.
+different pet every day**. Every pet has all 22 animations.
 
 ## Animation states
 
@@ -78,19 +78,26 @@ different pet every day**. Every pet has all 19 animations.
 | `petted` | You click the pet | Hearts (about 2 seconds) |
 | `held` | You drag the pet | Dangles with its legs kicking |
 | `falling` | You let go of it | Falls to the taskbar and squashes as it lands |
+| `butterfly` | Now and then, while it's just wandering | A butterfly flutters ahead; it watches it, reaches for it and hops after it (about 8 seconds) |
+| `ball` | Now and then, while it's just wandering | A ball rolls ahead and it trots after it, nudging it along (about 8 seconds) |
+| `looking-around` | Now and then, while it's just wandering | Sits down and looks one way, then the other (about 7 seconds) |
 | `low-battery` | Unplugged, with the battery at 10% or less | Runs to the bottom-right corner, points down at the battery icon and shakes, with a blinking empty battery and "Low battery!". Click it to open Windows' battery settings |
 
 When several apply, the first of these wins: being held or dropped; a low battery;
 being petted; Claude needing you; a celebration or Claude finishing; Claude working;
 Claude finished while you were away; sleeping; greeting; an app mood; a stretch or bedtime
-nudge; focused; wandering. `meeting` (and hiding while something is fullscreen) apply on
-top of whatever wins, except a low battery, which shows even then. The times and levels
-above are the defaults, and all of them can be changed in Settings.
+nudge; focused; an idle moment; wandering. `meeting` (and hiding while something is
+fullscreen) apply on top of whatever wins, except a low battery, which shows even then.
+The times and levels above are the defaults, and all of them can be changed in Settings.
+
+Idle moments come after 3 to 5 minutes of plain wandering, picked at random, and never in
+a meeting or over a fullscreen app. Turn them off with **Little idle moments** in
+Settings.
 
 <details>
-<summary>All 19 states for Mochi</summary>
+<summary>All 22 states for Mochi</summary>
 
-![Mochi in each of the 19 animation states](docs/images/states.webp)
+![Mochi in each of the 22 animation states](docs/images/states.webp)
 
 </details>
 
@@ -301,6 +308,7 @@ If you edit the file by hand:
 |---|---|---|---|
 | Pet | `pet` | `"cat"` | `cat`, `penguin`, `bluepanda`, `bee`, `bat` |
 | A different pet every day | `shuffleDaily` | `false` | |
+| Little idle moments | `idleMoments` | `true` | |
 | Size | `petSize` | `1` | 0.5 to 2 |
 | Walking speed | `walkSpeed` | `1` | 0.25 to 3 |
 | Opacity | `petOpacity` | `1` | 0.2 to 1 (20% to 100%) |
@@ -452,7 +460,7 @@ Then open <http://127.0.0.1:4173/preview/>. The preview server only serves the
 
 There are two pages:
 
-- **Gallery** (`/preview/`): every pet in all 19 animation states, each labelled with
+- **Gallery** (`/preview/`): every pet in all 22 animation states, each labelled with
   what triggers it.
   - Use the **Pet** menu to pick one pet. A single pet also shows its three sweat levels
     (one, two, or three or more busy Claude sessions).
@@ -464,6 +472,8 @@ There are two pages:
     meeting, a Steam game, YouTube, a fullscreen game), and the battery (low battery,
     plug in).
   - **Introduce itself:** replays the entrance a pet makes the first time you meet it.
+  - **Idle moments:** a butterfly, a ball, or looking around, at once. With the clock sped
+    up you can also watch them come along on their own.
   - **Click, drag and drop:** click the pet to pet it. Drag it to carry it around, and let
     go to drop it. (On the desktop you can carry it anywhere up the screen; here it stays
     on the stage.)
