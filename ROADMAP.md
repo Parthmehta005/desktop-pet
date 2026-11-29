@@ -45,6 +45,7 @@ with you first, built in small commits (with Conventional Commits prefixes such 
 | Drag the pet higher, and a pet opacity setting (see below) | 2026-11-28 | Done |
 | Right-click the pet for the tray menu (see below) | 2026-11-28 | Done |
 | The pet's entrance, and new pets introducing themselves (see below) | 2026-11-29 | Done |
+| Idle moments: a butterfly, a ball, sitting and looking around (see below) | 2026-11-29 | In progress |
 
 **CI runs only the checks a commit needs.** Every code change still gets every test on
 Linux and Windows; time is saved only where nothing can break:
@@ -124,6 +125,28 @@ pets").
 - Planned commits: `docs:` this plan; `feat:` the walker's run-in and the controller's
   introduction; `feat:` remembering met pets in the app; `docs:` guide, README and
   changelog; then the review.
+
+**Idle moments** (item 8, with your answers: a butterfly, a ball, and sitting and looking
+around; every few minutes; with a switch).
+- Three new moods and animation states (22 instead of 19), for every pet:
+  `butterfly` (a butterfly flutters ahead; the pet watches it, reaches for it and
+  follows), `ball` (a ball rolls ahead and the pet trots after it, nudging it) and
+  `looking-around` (it sits down and looks left and right). Each lasts about 7 to 8
+  seconds and has no speech bubble.
+- They sit just above plain wandering, so anything else (Claude, an app, your coding,
+  sleep, low battery, you petting or carrying it) wins at once.
+- The pet's page picks one at random after 3 to 5 minutes of plain wandering, counted
+  afresh whenever anything else happens. Never in a meeting, over a fullscreen app,
+  while it's being carried, falling or introducing itself. The engine refuses one that
+  arrives at any other time too.
+- A new **Little idle moments** switch under Your pet, on by default. Turning it off ends
+  a moment that's under way.
+- The preview stage gets a button for each moment; with its fast clock the scheduler can
+  be watched in seconds.
+- Planned commits: `docs:` this plan; `feat:` the three moments (moods, the engine
+  event, looks, props, animations, preview buttons); `feat:` the pet having them on its
+  own, with the setting; `docs:` README (state table and picture), guide, changelog,
+  CLAUDE.md and the state list here; then the review.
 
 ---
 
