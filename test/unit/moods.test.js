@@ -5,18 +5,18 @@ import {
   intensityFor, presentation, animationStateFor,
 } from '../../src/core/moods.js';
 
-test('the catalogue has the 18 moods and 2 modifiers from the roadmap', () => {
+test('the catalogue has the 21 moods and 2 modifiers from the roadmap', () => {
   assert.deepEqual([...MOOD_IDS].sort(), [
-    'alert', 'away-done', 'bedtime', 'celebrating', 'falling', 'focused', 'gaming',
-    'greeting', 'happy', 'held', 'low-battery', 'petted', 'sleeping', 'stretch', 'vibing', 'wander',
-    'watching', 'working',
+    'alert', 'away-done', 'ball', 'bedtime', 'butterfly', 'celebrating', 'falling', 'focused', 'gaming',
+    'greeting', 'happy', 'held', 'looking-around', 'low-battery', 'petted', 'sleeping', 'stretch',
+    'vibing', 'wander', 'watching', 'working',
   ]);
   assert.deepEqual([...MODIFIER_IDS].sort(), ['hidden', 'meeting']);
 });
 
-test('there are 19 animation states: every mood plus the meeting look', () => {
-  assert.equal(ANIMATION_STATE_IDS.length, 19);
-  assert.equal(new Set(ANIMATION_STATE_IDS).size, 19);
+test('there are 22 animation states: every mood plus the meeting look', () => {
+  assert.equal(ANIMATION_STATE_IDS.length, 22);
+  assert.equal(new Set(ANIMATION_STATE_IDS).size, 22);
   assert.ok(ANIMATION_STATE_IDS.includes('meeting'));
   assert.ok(!ANIMATION_STATE_IDS.includes('hidden'));
 });
@@ -52,6 +52,7 @@ test('priorities are unique and follow the roadmap order', () => {
     ['vibing', 'gaming', 'watching'],
     ['stretch', 'bedtime'],
     ['focused'],
+    ['butterfly', 'ball', 'looking-around'],
     ['wander'],
   ];
   const flat = order.flat();
@@ -66,12 +67,23 @@ test('priorities are unique and follow the roadmap order', () => {
 
 test('timed moods are exactly the transient ones', () => {
   const timed = MOOD_IDS.filter((id) => MOODS[id].durationMs !== null).sort();
-  assert.deepEqual(timed, ['celebrating', 'greeting', 'happy', 'petted', 'stretch']);
+  assert.deepEqual(timed, ['ball', 'butterfly', 'celebrating', 'greeting', 'happy', 'looking-around', 'petted', 'stretch']);
 });
 
-test('only wander and bedtime walk', () => {
+test('only wander, bedtime and two idle moments walk', () => {
   const walking = MOOD_IDS.filter((id) => MOODS[id].speed > 0).sort();
-  assert.deepEqual(walking, ['bedtime', 'wander']);
+  assert.deepEqual(walking, ['ball', 'bedtime', 'butterfly', 'wander']);
+});
+
+test('the idle moments are the three lowest moods above wander, with no bubbles', async () => {
+  const { IDLE_MOMENTS } = await import('../../src/core/moods.js');
+  assert.deepEqual([...IDLE_MOMENTS].sort(), ['ball', 'butterfly', 'looking-around']);
+  const above = MOOD_IDS.filter((id) => id !== 'wander').sort((a, b) => MOODS[a].priority - MOODS[b].priority);
+  assert.deepEqual(above.slice(0, 3).sort(), [...IDLE_MOMENTS].sort());
+  for (const id of IDLE_MOMENTS) {
+    assert.equal(MOODS[id].bubble, null, `${id} stays quiet`);
+    assert.ok(MOODS[id].durationMs >= 5000 && MOODS[id].durationMs <= 10_000, `${id} is short`);
+  }
 });
 
 test('app rules can target the app moods and meeting mode', () => {

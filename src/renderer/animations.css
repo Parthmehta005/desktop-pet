@@ -468,3 +468,68 @@
   from { transform: translate(-3px, -3px); }
   to { transform: translate(2px, 2px); }
 }
+
+/* ---------- Idle moments: a butterfly, a ball, looking around ---------- */
+
+/* Butterfly: it watches the butterfly flutter ahead, reaches for it and hops after it. */
+.pet-view[data-state="butterfly"] .head { animation: watch-butterfly 1.6s ease-in-out infinite; }
+.pet-view[data-state="butterfly"] .paw-r { animation: reach-up 1.6s ease-in-out infinite; }
+.pet-view[data-state="butterfly"] .rig { animation: chase-hop 0.8s ease-in-out infinite; }
+.pet-view .bfly { animation: bfly-flutter 3.2s ease-in-out infinite; }
+.pet-svg .prop .bfly-wing-l { transform-origin: 100% 50%; animation: bfly-wing 0.18s ease-in-out infinite alternate; }
+.pet-svg .prop .bfly-wing-r { transform-origin: 0% 50%; animation: bfly-wing 0.18s ease-in-out infinite alternate; }
+
+@keyframes watch-butterfly {
+  0%, 100% { transform: rotate(4deg); }
+  50% { transform: rotate(10deg) translateY(-2px); }
+}
+
+@keyframes reach-up {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  30% { transform: rotate(-38deg); }
+}
+
+@keyframes chase-hop {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-7px); }
+}
+
+@keyframes bfly-flutter {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(9px, -9px); }
+  50% { transform: translate(-4px, -15px); }
+  75% { transform: translate(6px, -3px); }
+}
+
+@keyframes bfly-wing {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0.25); }
+}
+
+/* Ball: the ball rolls ahead and the pet trots after it, nudging it along. */
+.pet-view[data-state="ball"] .paw-r { animation: ball-nudge 0.7s ease-in-out infinite; }
+.pet-view .ball-toy { animation: ball-roll 0.6s linear infinite; }
+
+@keyframes ball-nudge {
+  0%, 50%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-26deg); }
+}
+
+@keyframes ball-roll {
+  to { transform: rotate(360deg); }
+}
+
+/* Looking around: it sits down, looks one way and the other, and gets up again. */
+.pet-view[data-state="looking-around"] .rig { animation: sit-and-rest 7s ease-in-out both; }
+.pet-view[data-state="looking-around"] .head { animation: look-around 3.4s ease-in-out infinite; }
+
+@keyframes sit-and-rest {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  10%, 90% { transform: translateY(5px) scale(1.04, 0.94); }
+}
+
+@keyframes look-around {
+  0%, 100% { transform: rotate(0deg) translateX(0); }
+  20%, 35% { transform: rotate(-7deg) translateX(-4px); }
+  60%, 75% { transform: rotate(7deg) translateX(4px); }
+}

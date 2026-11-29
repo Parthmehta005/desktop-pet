@@ -21,6 +21,9 @@
  *       The pet just launched.
  *   { type: 'greet' }
  *       The pet says hello (a new pet has just run in and introduced itself).
+ *   { type: 'idle-moment', kind }
+ *       Start an idle moment (`kind` is one of IDLE_MOMENTS in moods.js). Ignored unless
+ *       the pet is just wandering, with no meeting or fullscreen app.
  *   { type: 'file-activity', folder? }
  *       Files changed in a watched repo (already debounced by the watcher).
  *   { type: 'commit', folder? }
@@ -44,7 +47,7 @@
  *       Time passed. Lets timed moods expire.
  */
 
-import { MOODS, intensityFor } from './moods.js';
+import { MOODS, IDLE_MOMENTS, intensityFor } from './moods.js';
 import { DEFAULT_APP_RULES, compileRules, matchApp } from './app-rules.js';
 import { inTimeWindow } from './time.js';
 
@@ -200,6 +203,13 @@ function onGreet(next, _event, now) {
   startTimer(next, 'greeting', now);
 }
 
+function onIdleMoment(next, event, now) {
+  if (!IDLE_MOMENTS.includes(event.kind)) return;
+  const current = selectMood(next, now);
+  if (current.mood !== 'wander' || current.modifiers.meeting || current.modifiers.hidden) return;
+  startTimer(next, event.kind, now);
+}
+
 function onFileActivity(next, _event, now) {
   next.lastFileActivityAt = now;
 }
@@ -322,6 +332,7 @@ const HANDLERS = {
   unlock: onUnlock,
   'app-start': onAppStart,
   greet: onGreet,
+  'idle-moment': onIdleMoment,
   'file-activity': onFileActivity,
   commit: onCommit,
   app: onApp,

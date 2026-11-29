@@ -18,8 +18,14 @@ const hhmm = (ms) => {
  * two can be combined. `order` controls composition: 0 runs first (it moves the clock),
  * 2 runs last (it makes the user idle).
  */
+const moment = (kind) => (h) => h.send({ type: 'idle-moment', kind });
+
 const SCENARIOS = {
   wander: { setup: () => {} },
+  // Idle moments only start while the pet is just wandering, so they go first.
+  'looking-around': { order: 0.5, setup: moment('looking-around') },
+  ball: { order: 0.5, setup: moment('ball') },
+  butterfly: { order: 0.5, setup: moment('butterfly') },
   focused: { setup: (h) => h.send({ type: 'file-activity' }) },
   bedtime: {
     // Open the bedtime window around the current time instead of moving the clock.
@@ -48,6 +54,9 @@ const EXCLUSIVE = [
   ['vibing', 'gaming', 'one foreground window'],
   ['vibing', 'watching', 'one foreground window'],
   ['gaming', 'watching', 'one foreground window'],
+  ['ball', 'butterfly', 'one idle moment at a time'],
+  ['ball', 'looking-around', 'one idle moment at a time'],
+  ['butterfly', 'looking-around', 'one idle moment at a time'],
 ];
 
 /**
@@ -57,6 +66,9 @@ const EXCLUSIVE = [
 const SUPPRESSED = [
   ['sleeping', 'bedtime', 'bedtime only nags while you are active'],
   ['away-done', 'bedtime', 'bedtime only nags while you are active'],
+  ['stretch', 'looking-around', 'an idle moment only starts while the pet is just wandering'],
+  ['stretch', 'ball', 'an idle moment only starts while the pet is just wandering'],
+  ['stretch', 'butterfly', 'an idle moment only starts while the pet is just wandering'],
 ];
 
 const key = (a, b) => [a, b].sort().join('+');
