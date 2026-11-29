@@ -19,6 +19,8 @@
  *       The screen was locked / unlocked.
  *   { type: 'app-start' }
  *       The pet just launched.
+ *   { type: 'greet' }
+ *       The pet says hello (a new pet has just run in and introduced itself).
  *   { type: 'file-activity', folder? }
  *       Files changed in a watched repo (already debounced by the watcher).
  *   { type: 'commit', folder? }
@@ -194,6 +196,10 @@ function onAppStart(next, _event, now) {
   startActiveStreak(next, now);
 }
 
+function onGreet(next, _event, now) {
+  startTimer(next, 'greeting', now);
+}
+
 function onFileActivity(next, _event, now) {
   next.lastFileActivityAt = now;
 }
@@ -315,6 +321,7 @@ const HANDLERS = {
   lock: onLock,
   unlock: onUnlock,
   'app-start': onAppStart,
+  greet: onGreet,
   'file-activity': onFileActivity,
   commit: onCommit,
   app: onApp,

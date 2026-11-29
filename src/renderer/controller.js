@@ -13,7 +13,8 @@
 
 import { createEngine } from '../core/engine.js';
 import { MOODS, presentation, animationStateFor } from '../core/moods.js';
-import { createWalker, stepWalker, resizeWalker, placeWalker } from '../core/walker.js';
+import { createWalker, stepWalker, resizeWalker, placeWalker, enterWalker, isEntering } from '../core/walker.js';
+import { between } from '../core/random.js';
 import { petSizePx as petSizeFor } from '../core/layout.js';
 import { createPetView } from './pet-view.js';
 
@@ -31,6 +32,15 @@ const LANDING_MS = 350;
 const HIT_INSET = 0.14;
 /** How many recent mood changes snapshot() reports. */
 const HISTORY_LENGTH = 50;
+/** The tips a brand-new pet gives after saying hi, one bubble each. */
+export const FIRST_HINTS = Object.freeze(['Right-click me for my menu', 'You can pick me up and carry me']);
+/** Where on the strip (as a share of its width) an entrance run stops. */
+const ENTRANCE_STOP = [0.2, 0.4];
+/**
+ * Moods the introduction may carry on through: the greeting, and you playing with the
+ * pet. Anything else (Claude needing you, low battery...) cuts it short.
+ */
+const INTRO_MOODS = new Set(['wander', 'greeting', 'petted', 'held', 'falling']);
 
 function petSizePx(config) {
   return petSizeFor(config.petSize);
@@ -85,6 +95,9 @@ export function createController({
   // Speech bubble: shown when a mood starts, and again every bubbleEveryMs (engine clock)
   // for long moods like bedtime; it stays up for BUBBLE_MS of real time.
   const bubble = { mood: null, text: null, until: 0, lastAt: -Infinity };
+  // An introduction in progress: the pet runs in, then says each line in turn.
+  // { lines, event, arrived, index, until } or null.
+  let intro = null;
   const history = [];
 
   function applySize() {
@@ -106,7 +119,25 @@ export function createController({
     bubble.lastAt = now();
   }
 
+  function introBubble() {
+    if (!intro?.arrived) return null;
+    if (!INTRO_MOODS.has(result.mood)) {
+      intro = null; // something more important is going on
+      return null;
+    }
+    if (performance.now() >= intro.until) {
+      intro.index += 1;
+      intro.until = performance.now() + BUBBLE_MS;
+    }
+    if (intro.index >= intro.lines.length) {
+      intro = null;
+      return null;
+    }
+    return intro.lines[intro.index];
+  }
+
   function currentBubble(look) {
+    const introText = introBubble();
     const def = MOODS[result.mood];
     if (result.mood !== bubble.mood) {
       bubble.mood = result.mood;
@@ -115,7 +146,18 @@ export function createController({
     } else if (def.bubble && def.bubbleEveryMs && now() - bubble.lastAt >= def.bubbleEveryMs) {
       showBubble(def.bubble);
     }
+    if (introText !== null) return look.showBubbles ? introText : null;
     return look.showBubbles && performance.now() < bubble.until ? bubble.text : null;
+  }
+
+  // The pet has run in: say hello (the event starts the greeting), then the lines.
+  function arrive() {
+    intro.arrived = true;
+    intro.index = 0;
+    intro.until = performance.now() + BUBBLE_MS;
+    // The greeting's own "Hi!" would come up when its mood starts: mark it as shown.
+    dispatch(intro.event);
+    bubble.mood = result.mood;
   }
 
   function render() {
@@ -129,7 +171,7 @@ export function createController({
       state: animationStateFor(result),
       intensity: result.intensity,
       facing: walker.facing,
-      moving: walker.moving && (look.speed > 0 || MOODS[result.mood].goesTo !== null),
+      moving: walker.moving && (isEntering(walker) || look.speed > 0 || MOODS[result.mood].goesTo !== null),
       meeting: result.modifiers.meeting,
       hidden: result.modifiers.hidden,
       bubble: currentBubble(look),
@@ -186,12 +228,15 @@ export function createController({
     } else if (!drag?.active) {
       walker = stepWalker(walker, {
         dtMs: dt,
-        speed: presentation(result).speed,
+        // It stands still while it introduces itself: it's talking to you.
+        speed: intro?.arrived ? 0 : presentation(result).speed,
         walkSpeed: settings.walkSpeed,
         goTo: MOODS[result.mood].goesTo,
         rng,
       });
     }
+    // The entrance run is over (it got there, or was picked up or called away).
+    if (intro && !intro.arrived && !isEntering(walker)) arrive();
     render();
     frameId = requestAnimationFrame(frame);
   }
@@ -293,6 +338,16 @@ export function createController({
     dispatch,
     /** True if a screen point is over the pet (used for click-through on the desktop). */
     isOverPet,
+    /**
+     * The pet's entrance: it runs in from the left edge of the strip, then `event` is
+     * dispatched (app-start or greet, which start its greeting) and it says hi by name,
+     * then each of `hints`, one bubble at a time.
+     */
+    introduce({ hints = [], event = { type: 'greet' } } = {}) {
+      intro = { lines: [`Hi, I'm ${view.state.pet.name}!`, ...hints], event, arrived: false, index: 0, until: 0 };
+      walker = enterWalker(walker, between(rng, ...ENTRANCE_STOP) * walker.width);
+      render();
+    },
     /** Swaps the pet drawing; the mood and position carry on. */
     setPet(next) {
       view.update({ pet: next });
@@ -327,6 +382,8 @@ export function createController({
         opacity: getComputedStyle(view.element).opacity,
         petOpacity: Number(getComputedStyle(actor).opacity),
         dragging: Boolean(drag?.active),
+        entering: isEntering(walker),
+        introducing: intro !== null,
         falling,
         hovering,
         history: [...history],
