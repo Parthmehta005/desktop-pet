@@ -49,6 +49,9 @@ test('clicking the panicking pet asks for battery settings instead of petting it
   await openStage(page, '?time=12:00&speed=10');
   await press(page, 'battery-low');
   await expect.poll(() => gapToRightEnd(page), { timeout: 15_000 }).toBeLessThan(1);
+  // Pressing a stage button scrolls the page down to it when the button panel is tall (as
+  // with CI's fonts), which can leave the pet above the top of the window: bring it back.
+  await page.locator('.pet-actor .pet-view').scrollIntoViewIfNeeded();
   const box = await page.locator('.pet-actor .pet-view').boundingBox();
   const at = { x: box.x + box.width / 2, y: box.y + box.height * 0.6 };
   // If this ever fails, say what was under the pointer and what the pet was doing.
