@@ -44,6 +44,7 @@ with you first, built in small commits (with Conventional Commits prefixes such 
 | A new pet lineup: Mochi, Pip, Maple, Hum and Mango (see below) | 2026-11-28 | Done |
 | Drag the pet higher, and a pet opacity setting (see below) | 2026-11-28 | Done |
 | Right-click the pet for the tray menu (see below) | 2026-11-28 | Done |
+| The pet's entrance, and new pets introducing themselves (see below) | 2026-11-29 | In progress |
 
 **CI runs only the checks a commit needs.** Every code change still gets every test on
 Linux and Windows; time is saved only where nothing can break:
@@ -102,6 +103,27 @@ pass through to whatever is behind it.
   §1 H).
 - Planned commits: `docs:` the default flow and this plan; `feat:` the right-click menu
   with its tests; `docs:` the guide and README; then the review.
+
+**The pet's entrance, and new pets introducing themselves** (from your list of ideas
+before sharing the app with friends: item 6, with your answer "first launch and new
+pets").
+- The very first time the app runs, the pet runs in from the left edge of the screen,
+  stops, waves and says "Hi, I'm Mochi!", then gives two hints, one bubble each: how to
+  open its menu (right-click) and that it can be carried.
+- Switching to a pet you haven't met yet (by hand or by the daily shuffle): that pet runs
+  in and introduces itself by name, without the hints. Pets you've met just say "Hi!" on
+  start and swap in place, as before.
+- The pets you've met are remembered in `config.json` (`metPets`, not shown in the
+  settings window). Removed pets in that list are dropped quietly. An existing install
+  has met nobody yet, so it sees the entrance once after updating.
+- While running in, the pet ignores the mood's speed (so a meeting or a quiet mood can't
+  leave it stuck off-screen); picking it up ends the run. Anything important (Claude
+  needing you, low battery...) cuts the hints short.
+- The preview stage gets an "Introduce itself" button. Tests start with every pet
+  already met, except the ones about the entrance.
+- Planned commits: `docs:` this plan; `feat:` the walker's run-in and the controller's
+  introduction; `feat:` remembering met pets in the app; `docs:` guide, README and
+  changelog; then the review.
 
 ---
 
