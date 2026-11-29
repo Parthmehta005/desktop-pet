@@ -1,0 +1,92 @@
+name: Pages
+
+# Publishes the download page (site/, built by scripts/build-site.js) with GitHub Pages,
+# at https://<owner>.github.io/<repo>/.
+#   - Once CI has passed on a push to main, it publishes that commit, so only a tested
+#     commit is ever published. It can also be run on main from the Actions tab.
+#   - On a pull request, or run on another branch, it only builds the page, so a broken
+#     page or workflow shows up before it reaches main.
+#
+# One-time setup: Settings → Pages → Build and deployment → Source: "GitHub Actions".
+# Until then the page is still built but not published, with a note in the run; that
+# never fails the run.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build the download page
+    # After CI, only a run that passed on a push to main.
+    if: >-
+      github.event_name != 'workflow_run'
+      || (github.event.workflow_run.conclusion == 'success'
+        && github.event.workflow_run.event == 'push'
+        && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # Only to ask whether Pages is turned on.
+      pages: read
+    outputs:
+      publish: ${{ steps.pages.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          # After CI: the commit CI tested, not whatever main is by now.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Build the page
+        run: node scripts/build-site.js _site
+      - name: Publish it?
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ] || [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::The page was built. Only main is published."
+            exit 0
+          fi
+          source=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null || true)
+          if [ "$source" = "workflow" ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::The page was built but not published: GitHub Pages isn't set to publish from Actions. Turn it on once in Settings → Pages → Source: GitHub Actions, then run this workflow on main."
+          fi
+      - uses: actions/upload-pages-artifact@v4
+        if: steps.pages.outputs.publish == 'true'
+        with:
+          path: _site
+
+  deploy:
+    name: Publish the download page
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,8 +1,10 @@
 // The download page (site/): a live pet on a pretend taskbar, the download button, cards
 // of live pets, and nothing loaded from anywhere else. Served at /site/ by the preview
 // server, with the app's code under ./src/ as when it's published.
+import path from 'node:path';
 import { test, expect } from '@playwright/test';
 import { watchForErrors } from './helpers.js';
+import { buildSite } from '../../scripts/build-site.js';
 
 const SETUP = 'https://github.com/Parthmehta005/desktop-pet/releases/latest/download/DesktopPet-Setup.exe';
 // Visitors' browsers, named explicitly: the test project's own device says Windows.
@@ -91,4 +93,33 @@ test('only visitors who are not on Windows are told the app is for Windows', asy
 test('the page schedules idle moments for its demo pet', async ({ page }) => {
   await openSite(page);
   await expect.poll(async () => (await snapshot(page)).nextIdleMomentIn, { timeout: 15_000 }).not.toBeNull();
+});
+
+// What's published is the build (scripts/build-site.js), not site/ itself: serve that build
+// from a folder under another origin, the way GitHub Pages will, and check it all works.
+test('the built page works on its own, served from a folder like GitHub Pages', async ({ page }, testInfo) => {
+  const out = testInfo.outputPath('site');
+  const written = await buildSite(out);
+  const origin = 'https://pages.example';
+  const notBuilt = [];
+  const elsewhere = [];
+  page.on('request', (req) => { if (!req.url().startsWith(`${origin}/desktop-pet/`)) elsewhere.push(req.url()); });
+  await page.route(`${origin}/**`, (route) => {
+    const rel = new URL(route.request().url()).pathname.replace(/^\/desktop-pet\//, '') || 'index.html';
+    if (!written.includes(rel)) {
+      notBuilt.push(rel);
+      return route.fulfill({ status: 404, body: 'Not found' });
+    }
+    return route.fulfill({ path: path.join(out, ...rel.split('/')) });
+  });
+  const errors = watchForErrors(page);
+  await page.goto(`${origin}/desktop-pet/`);
+  await page.locator('body[data-ready="true"]').waitFor({ state: 'attached' });
+  await expect(page.locator('.desk .pet-bubble')).toHaveText("Hi, I'm Mochi!", { timeout: 8000 });
+  await expect(page.locator('.pet-view')).toHaveCount(1 + 5 + 6 + 1);
+  expect(await page.evaluate(() => [...document.styleSheets].every((s) => s.cssRules.length > 0)),
+    'every stylesheet loaded').toBe(true);
+  expect(notBuilt, 'everything the page asks for was built').toEqual([]);
+  expect(elsewhere).toEqual([]);
+  expect(errors).toEqual([]);
 });
