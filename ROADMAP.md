@@ -46,6 +46,7 @@ with you first, built in small commits (with Conventional Commits prefixes such 
 | Right-click the pet for the tray menu (see below) | 2026-11-28 | Done |
 | The pet's entrance, and new pets introducing themselves (see below) | 2026-11-29 | Done |
 | Idle moments: a butterfly, a ball, sitting and looking around (see below) | 2026-11-29 | Done |
+| A download page (see below) | 2026-11-29 | In progress |
 
 **CI runs only the checks a commit needs.** Every code change still gets every test on
 Linux and Windows; time is saved only where nothing can break:
@@ -147,6 +148,33 @@ around; every few minutes; with a switch).
   event, looks, props, animations, preview buttons); `feat:` the pet having them on its
   own, with the setting; `docs:` README (state table and picture), guide, changelog,
   CLAUDE.md and the state list here; then the review.
+
+**A download page** (item 5): a small website at
+`https://parthmehta005.github.io/desktop-pet/`, the link to send friends.
+- At the top, a pretend desktop with a taskbar where a real pet (the app's own
+  controller, drawings and animations) runs in, says hi and wanders; visitors can pet it,
+  carry it, and switch between the five. Its clock runs a little fast, so the idle
+  moments show up within a minute.
+- A big "Download for Windows" button (the same `releases/latest` link as the guide), a
+  link to all versions, and a friendly note about the "Windows protected your PC" screen
+  with the two clicks to get past it.
+- Cards with live pets showing what it does, a short Claude Code section (the page is
+  written for everyone), three setup steps, and a footer with a link to the code. No
+  names, no tracking, no requests to other sites. It works on phones and says the app
+  itself is for Windows.
+- The page lives in `site/` and uses `src/` directly; `npm run preview` serves it at
+  `/site/` for testing. A build script copies exactly the files the page loads (from
+  `site/`, `src/core` and `src/renderer`, never the main process) and refuses to build
+  if anything is missing; a test loads that build the way GitHub Pages will serve it.
+- A new workflow publishes it with GitHub Pages once CI has passed on `main`, so only a
+  tested commit goes out. On a pull request it only builds the page, so a broken page or
+  workflow shows up before merging. It checks first whether Pages is turned on (with
+  "GitHub Actions" as the source); until you turn it on it builds the page but skips
+  publishing, with a note, so it never fails for that reason.
+- No release yet, as you asked: until then the button downloads v1.0.0.
+- Planned commits: `docs:` this plan; `feat:` the page, served by the preview server,
+  with its tests; `ci:` the Pages workflow with its test; `docs:` README and CLAUDE.md;
+  then the review.
 
 ---
 
