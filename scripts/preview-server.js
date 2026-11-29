@@ -1,9 +1,12 @@
 // A tiny static file server for the browser preview page. No dependencies.
 //
 //   npm run preview                 -> http://127.0.0.1:4173/preview/
+//                                      and the download page at /site/
 //   node scripts/preview-server.js --port 5000
 //
-// Only files under preview/ and src/ are served, and only to this machine.
+// Only files under preview/, site/ and src/ are served, and only to this machine. The
+// download page loads the app's code from ./src/, as it does once published, so
+// /site/src/... is served from src/.
 import http from 'node:http';
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
@@ -11,7 +14,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const SERVED_DIRS = ['preview', 'src'];
+const SERVED_DIRS = ['preview', 'site', 'src'];
 
 const CONTENT_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -33,7 +36,8 @@ export function resolveRequestPath(urlPath, root = ROOT) {
   }
   if (decoded.includes('\0')) return null;
   if (decoded.endsWith('/')) decoded += 'index.html';
-  const segments = decoded.split('/').filter(Boolean);
+  const all = decoded.split('/').filter(Boolean);
+  const segments = all[0] === 'site' && all[1] === 'src' ? all.slice(1) : all;
   if (segments.length < 2 || !SERVED_DIRS.includes(segments[0])) return null;
   const file = path.resolve(root, ...segments);
   const base = path.resolve(root, segments[0]) + path.sep;

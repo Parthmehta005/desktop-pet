@@ -16,8 +16,11 @@ before(async () => {
 
 after(() => new Promise((resolve) => server.close(resolve)));
 
-test('resolveRequestPath serves only preview/ and src/', () => {
+test('resolveRequestPath serves only preview/, site/ and src/', () => {
   assert.equal(resolveRequestPath('/preview/', root), path.join(root, 'preview', 'index.html'));
+  assert.equal(resolveRequestPath('/site/', root), path.join(root, 'site', 'index.html'));
+  assert.equal(resolveRequestPath('/site/src/core/moods.js', root), path.join(root, 'src', 'core', 'moods.js'),
+    'the download page loads the app code from ./src/, as it does when published');
   assert.equal(resolveRequestPath('/src/core/moods.js', root), path.join(root, 'src', 'core', 'moods.js'));
   assert.equal(resolveRequestPath('/package.json', root), null);
   assert.equal(resolveRequestPath('/test/unit/x.js', root), null);
@@ -33,6 +36,9 @@ test('resolveRequestPath blocks traversal and odd input', () => {
     '/preview/%E0%A4%A',
     '/preview/notes.txt',
     '/src',
+    '/site/src',
+    '/site/src/../../package.json',
+    '/site/../package.json',
   ]) {
     assert.equal(resolveRequestPath(bad, root), null, bad);
   }

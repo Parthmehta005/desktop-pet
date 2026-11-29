@@ -97,12 +97,12 @@ test('the release workflow checks and tests everything before it publishes', asy
   assert.match(wf, /cp "dist\/DesktopPet-\$\{version\}-portable\.exe" release\/DesktopPet-Portable\.exe/);
 });
 
-test('the download links in GUIDE.md and README.md point at files every release has', async () => {
+test('the download links in GUIDE.md, README.md and the download page point at files every release has', async () => {
   const wf = await read('.github/workflows/release.yml');
   const published = new Set([...wf.matchAll(/ release\/(DesktopPet-[\w-]+\.exe)\b/g)].map((m) => m[1]));
   assert.deepEqual([...published].sort(), ['DesktopPet-Portable.exe', 'DesktopPet-Setup.exe']);
-  const LINK = /https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/releases\/latest\/download\/([^\s)]+)/g;
-  for (const [file, expected] of [['GUIDE.md', ['DesktopPet-Setup.exe']], ['README.md', [...published]]]) {
+  const LINK = /https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/releases\/latest\/download\/([^\s)"'<>]+)/g;
+  for (const [file, expected] of [['GUIDE.md', ['DesktopPet-Setup.exe']], ['README.md', [...published]], ['site/index.html', ['DesktopPet-Setup.exe']]]) {
     const links = [...(await read(file)).matchAll(LINK)];
     assert.ok(links.length > 0, `${file} has a download link`);
     for (const [url, repo, name] of links) {
