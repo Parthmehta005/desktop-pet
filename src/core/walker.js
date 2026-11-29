@@ -145,6 +145,11 @@ export function enterWalker(walker, targetX) {
   return Object.freeze({ ...walker, x: -walker.petWidth, facing: 1, moving: true, enterTo: target });
 }
 
+/** Walks on for `ms` from now (an idle moment that chases something keeps it moving). */
+export function walkFor(walker, ms) {
+  return Object.freeze({ ...walker, phase: 'walk', phaseLeftMs: sane(ms, 0) });
+}
+
 /** True while the pet is running in for its entrance. */
 export function isEntering(walker) {
   return walker.enterTo != null;

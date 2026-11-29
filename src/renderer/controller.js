@@ -12,8 +12,10 @@
  */
 
 import { createEngine } from '../core/engine.js';
-import { MOODS, presentation, animationStateFor } from '../core/moods.js';
-import { createWalker, stepWalker, resizeWalker, placeWalker, enterWalker, isEntering } from '../core/walker.js';
+import { MOODS, IDLE_MOMENTS, presentation, animationStateFor } from '../core/moods.js';
+import {
+  createWalker, stepWalker, resizeWalker, placeWalker, enterWalker, isEntering, walkFor,
+} from '../core/walker.js';
 import { between } from '../core/random.js';
 import { petSizePx as petSizeFor } from '../core/layout.js';
 import { createPetView } from './pet-view.js';
@@ -34,6 +36,13 @@ const HIT_INSET = 0.14;
 const HISTORY_LENGTH = 50;
 /** The tips a brand-new pet gives after saying hi, one bubble each. */
 export const FIRST_HINTS = Object.freeze(['Right-click me for my menu', 'You can pick me up and carry me']);
+/**
+ * How long the pet wanders before an idle moment (on the engine's clock, so the preview
+ * can speed it up). Counted afresh whenever anything else happens.
+ */
+export const IDLE_MOMENT_AFTER_MS = Object.freeze([3 * 60_000, 5 * 60_000]);
+/** Idle moments that chase something, so the pet keeps walking through them. */
+const CHASING = new Set(['ball', 'butterfly']);
 /** Where on the strip (as a share of its width) an entrance run stops. */
 const ENTRANCE_STOP = [0.2, 0.4];
 /**
@@ -98,6 +107,9 @@ export function createController({
   // An introduction in progress: the pet runs in, then says each line in turn.
   // { lines, event, arrived, index, until } or null.
   let intro = null;
+  // When the next idle moment is due (engine clock), or null while the pet isn't calm.
+  let nextMomentAt = null;
+  let lastMood = null;
   const history = [];
 
   function applySize() {
@@ -237,8 +249,35 @@ export function createController({
     }
     // The entrance run is over (it got there, or was picked up or called away).
     if (intro && !intro.arrived && !isEntering(walker)) arrive();
+    planMoments();
+    if (result.mood !== lastMood) {
+      lastMood = result.mood;
+      if (CHASING.has(result.mood)) walker = walkFor(walker, MOODS[result.mood].durationMs);
+    }
     render();
     frameId = requestAnimationFrame(frame);
+  }
+
+  // ---------- Idle moments: now and then, while the pet is just wandering ----------
+
+  function calm() {
+    return settings.idleMoments !== false && result.mood === 'wander'
+      && !result.modifiers.meeting && !result.modifiers.hidden
+      && !drag?.active && !falling && intro === null && !isEntering(walker);
+  }
+
+  function planMoments() {
+    if (!calm()) {
+      nextMomentAt = null;
+      return;
+    }
+    const t = now();
+    if (nextMomentAt === null) {
+      nextMomentAt = t + between(rng, ...IDLE_MOMENT_AFTER_MS);
+    } else if (t >= nextMomentAt) {
+      nextMomentAt = null;
+      dispatch({ type: 'idle-moment', kind: IDLE_MOMENTS[Math.floor(rng() * IDLE_MOMENTS.length)] });
+    }
   }
 
   // ---------- Pointer: click to pet, drag to carry, release to drop ----------
@@ -383,6 +422,7 @@ export function createController({
         petOpacity: Number(getComputedStyle(actor).opacity),
         dragging: Boolean(drag?.active),
         entering: isEntering(walker),
+        nextIdleMomentIn: nextMomentAt === null ? null : nextMomentAt - now(),
         introducing: intro !== null,
         falling,
         hovering,

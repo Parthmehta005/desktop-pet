@@ -60,3 +60,16 @@ test('anything that comes up during a moment wins at once', () => {
   const petted = harness().send(moment('ball')).send({ type: 'pet' });
   assert.equal(petted.mood(), 'petted');
 });
+
+test('with idle moments turned off none start, and turning them off ends one under way', () => {
+  const off = harness({ idleMoments: false });
+  off.send(moment('ball'));
+  assert.equal(off.mood(), 'wander');
+  const h = harness();
+  h.send(moment('butterfly'));
+  assert.equal(h.mood(), 'butterfly');
+  h.send({ type: 'config', config: { idleMoments: false } });
+  assert.equal(h.mood(), 'wander');
+  h.send({ type: 'config', config: { idleMoments: true } }).send(moment('ball'));
+  assert.equal(h.mood(), 'ball', 'and back on again');
+});

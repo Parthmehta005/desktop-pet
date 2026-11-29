@@ -24,6 +24,7 @@ export const CONFIG_VERSION = 1;
 export const CONFIG_SCHEMA = Object.freeze({
   pet: { type: 'enum', values: PET_IDS, default: 'cat' },
   shuffleDaily: { type: 'boolean', default: false },
+  idleMoments: { type: 'boolean', default: true },
   watchedFolders: { type: 'folders', max: 50, default: [] },
   reactToAllSessions: { type: 'boolean', default: false },
   idleMinutes: { type: 'integer', min: 1, max: 240, default: 5 },

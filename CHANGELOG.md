@@ -14,6 +14,9 @@ fixes.
 - Right-click the pet for the same menu as the tray icon.
 - An entrance: the first time, the pet runs in from the edge of the screen, says hi by
   name and gives two tips. Each pet you switch to for the first time introduces itself.
+- Idle moments: every few minutes, when nothing else is going on, the pet chases a
+  butterfly, plays with a ball, or sits and looks around. Turn them off with Little idle
+  moments in Settings.
 
 ### Changed
 - A new lineup of five pets. Mochi the cat and Pip the penguin stay, and three new ones

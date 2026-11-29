@@ -81,6 +81,30 @@ test('opacity makes the pet see-through straight away, and is saved', async () =
   }
 });
 
+test('Little idle moments can be turned off, which ends one under way, and back on', async () => {
+  const { app, pet, win, userData } = await setup();
+  try {
+    await expect.poll(() => mood(pet), { timeout: 8000 }).not.toBe('greeting');
+    const box = win.getByLabel('Little idle moments');
+    await expect(box).toBeChecked();
+    await pet.evaluate(() => window.__pet.controller.dispatch({ type: 'idle-moment', kind: 'looking-around' }));
+    await expect.poll(() => mood(pet)).toBe('looking-around');
+    await box.uncheck();
+    await expect.poll(async () => (await readConfig(userData)).idleMoments).toBe(false);
+    await expect.poll(() => mood(pet)).toBe('wander');
+    await pet.evaluate(() => window.__pet.controller.dispatch({ type: 'idle-moment', kind: 'ball' }));
+    await pet.waitForTimeout(300);
+    expect(await mood(pet)).toBe('wander');
+    expect(await pet.evaluate(() => window.__pet.controller.snapshot().nextIdleMomentIn)).toBeNull();
+    await box.check();
+    await expect.poll(async () => (await readConfig(userData)).idleMoments).toBe(true);
+    await pet.evaluate(() => window.__pet.controller.dispatch({ type: 'idle-moment', kind: 'ball' }));
+    await expect.poll(() => mood(pet)).toBe('ball');
+  } finally {
+    await app.close();
+  }
+});
+
 test('behaviour settings change the pet straight away', async () => {
   const { app, pet, win } = await setup();
   try {

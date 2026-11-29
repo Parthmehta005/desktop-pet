@@ -41,3 +41,37 @@ test('anything else comes first: a moment button while the pet works does nothin
   await expect(page.locator('.pet-view')).toHaveAttribute('data-state', 'working');
   expect((await snapshot(page)).history).not.toContain('ball');
 });
+
+// With the stage's clock at 600x, 3 to 5 minutes of wandering pass in under a second.
+async function fast(page, query = '') {
+  await openStage(page, `?time=12:00&speed=600${query}`);
+}
+const IDLE = ['butterfly', 'ball', 'looking-around'];
+const hadMoment = async (page) => (await snapshot(page)).history.some((m) => IDLE.includes(m));
+
+test('the pet has idle moments on its own after a few minutes of wandering', async ({ page }) => {
+  await fast(page);
+  await expect.poll(async () => {
+    const s = await snapshot(page);
+    return s.nextIdleMomentIn;
+  }, { timeout: 6000 }).not.toBeNull();
+  const due = (await snapshot(page)).nextIdleMomentIn;
+  expect(due).toBeGreaterThan(0);
+  expect(due).toBeLessThanOrEqual(5 * 60_000);
+  await expect.poll(() => hadMoment(page), { timeout: 15_000 }).toBe(true);
+});
+
+test('with idle moments off, or in a meeting, none happen', async ({ page }) => {
+  await fast(page);
+  await page.evaluate(() => window.__stage.controller.setConfig({ idleMoments: false }));
+  const start = (await snapshot(page)).history.length;
+  await page.waitForTimeout(3000);
+  const s = await snapshot(page);
+  expect(s.nextIdleMomentIn).toBeNull();
+  expect(s.history.slice(start).some((m) => IDLE.includes(m))).toBe(false);
+
+  await page.evaluate(() => window.__stage.controller.setConfig({ idleMoments: true }));
+  await page.evaluate(() => window.__stage.controller.dispatch({ type: 'app', process: 'Zoom', title: 'Zoom Meeting' }));
+  await page.waitForTimeout(2000);
+  expect((await snapshot(page)).nextIdleMomentIn, 'not counting in a meeting').toBeNull();
+});
