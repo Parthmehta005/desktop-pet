@@ -240,3 +240,14 @@ test('the hide-or-show shortcut: Ctrl+Alt+P by default, written one standard way
   assert.deepEqual(off.errors, []);
   assert.match(validateConfig({ toggleShortcut: 'Ctrl+Alt+Nope' }).errors[0].message, /doesn't know/);
 });
+
+test('metPets keeps real pet ids once each, and quietly drops removed or unknown ones', () => {
+  assert.deepEqual(defaultConfig().metPets, [], 'nobody met on a new install');
+  assert.equal(CONFIG_SCHEMA.metPets.internal, true, 'not shown in the settings window');
+  const ok = validateConfig({ metPets: ['cat', 'corgi', 'bee', 'cat', 7, 'softbot'] });
+  assert.deepEqual(ok.config.metPets, ['cat', 'bee']);
+  assert.deepEqual(ok.errors, [], 'a removed pet is not an error');
+  const bad = validateConfig({ metPets: 'cat' });
+  assert.deepEqual(bad.config.metPets, []);
+  assert.match(bad.errors[0].message, /list of pet ids/);
+});

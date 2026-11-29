@@ -12,7 +12,7 @@ import { USER_DATA_FOLDER } from './user-data.js';
 import { createEventBus } from './event-bus.js';
 import { createTray } from './tray.js';
 import { buildTrayMenu, TEST_REACTIONS } from './tray-menu.js';
-import { PETS, petForDay } from '../core/pets.js';
+import { PETS, PET_IDS, petForDay } from '../core/pets.js';
 import { CONFIG_KEYS, CONFIG_SCHEMA } from '../core/config.js';
 import { createHookServer } from './sources/hook-server.js';
 import { createSources, enabledSources } from './sources/index.js';
@@ -180,6 +180,7 @@ function fromSettingsWindow(event) {
 function settingsState() {
   const config = { ...state.store.config };
   delete config.hookToken;
+  delete config.metPets;
   return {
     config,
     hooks: { ...state.hookInstall, serverError: state.hooks.error, port: state.hooks.port },
@@ -351,6 +352,14 @@ function registerIpc() {
   ipcMain.on('pet:interactive', (event, over) => {
     if (!fromPetWindow(event) || typeof over !== 'boolean') return;
     state.petWindow.setInteractive(over);
+  });
+  // A pet has introduced itself: remember it, so it doesn't do it again. Only real pet
+  // ids are accepted, and only from the pet window.
+  ipcMain.on('pet:met', (event, petId) => {
+    if (!fromPetWindow(event) || !PET_IDS.includes(petId)) return;
+    const met = state.store.config.metPets;
+    if (met.includes(petId)) return;
+    setConfig({ metPets: [...met, petId] }).catch((err) => console.warn('Desktop Pet: could not save the pets met:', err));
   });
   // A right-click on the pet. It takes no input: the page can only ask for the menu.
   ipcMain.on('pet:open-menu', (event) => {

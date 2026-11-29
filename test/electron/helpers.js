@@ -82,10 +82,16 @@ export function freePort() {
   });
 }
 
-/** Writes a config.json (defaults plus `changes`) before the app starts. */
+/**
+ * Writes a config.json (defaults plus `changes`) before the app starts. Every pet counts
+ * as met, so the app starts with its usual greeting instead of an entrance, unless the
+ * test gives its own `metPets`.
+ */
 export async function writeConfig(userData, changes) {
   const { defaultConfig } = await import('../../src/core/config.js');
-  await writeFile(path.join(userData, 'config.json'), JSON.stringify({ ...defaultConfig(), ...changes }, null, 2));
+  const { PET_IDS } = await import('../../src/core/pets.js');
+  const config = { ...defaultConfig(), metPets: [...PET_IDS], ...changes };
+  await writeFile(path.join(userData, 'config.json'), JSON.stringify(config, null, 2));
 }
 
 export async function readConfig(userData) {

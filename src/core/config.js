@@ -46,6 +46,8 @@ export const CONFIG_SCHEMA = Object.freeze({
   disableHardwareAcceleration: { type: 'boolean', default: false },
   hookPort: { type: 'integer', min: 1024, max: 65535, default: 47321 },
   hookToken: { type: 'token', internal: true, default: '' },
+  // The pets that have introduced themselves (see the entrance in controller.js).
+  metPets: { type: 'petIds', internal: true, default: [] },
 });
 
 export const CONFIG_KEYS = Object.freeze(Object.keys(CONFIG_SCHEMA));
@@ -104,6 +106,8 @@ function checkValue(spec, value) {
     }
     case 'folders':
       return checkFolders(spec, value);
+    case 'petIds':
+      return checkPetIds(value);
     case 'appRules':
       return checkRules(spec, value);
     default:
@@ -133,6 +137,13 @@ function checkFolders(spec, value) {
     out.length = spec.max;
   }
   return { value: out, errors };
+}
+
+// Pets that no longer exist (Biscuit, Axo, Bolt and Nimbus were removed) and repeats are
+// dropped quietly: forgetting them is harmless, and an error would reset the whole list.
+function checkPetIds(value) {
+  if (!Array.isArray(value)) return { errors: ['must be a list of pet ids'] };
+  return { value: [...new Set(value.filter((id) => PET_IDS.includes(id)))], errors: [] };
 }
 
 function checkRules(spec, value) {

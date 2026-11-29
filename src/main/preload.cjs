@@ -24,6 +24,8 @@ contextBridge.exposeInMainWorld('desktopPet', Object.freeze({
   ready: () => ipcRenderer.send('pet:ready'),
   /** The pet was clicked while panicking about the battery: open battery settings. */
   openBatterySettings: () => ipcRenderer.send('pet:open-battery-settings'),
+  /** A pet has introduced itself (by id): remember it. */
+  metPet: (petId) => ipcRenderer.send('pet:met', typeof petId === 'string' ? petId : ''),
   /** The pet was right-clicked: open the tray icon's menu there. */
   openMenu: () => ipcRenderer.send('pet:open-menu'),
 }));
