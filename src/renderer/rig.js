@@ -95,6 +95,9 @@ export const STATE_LOOKS = Object.freeze({
   falling: { eyes: 'wide', mouth: 'o', props: ['speedlines'] },
   meeting: { eyes: 'open', mouth: 'flat', props: ['muted'] },
   'low-battery': { eyes: 'wide', mouth: 'o', props: ['sweat', 'battery'] },
+  butterfly: { eyes: 'wide', mouth: 'o', props: ['butterfly'] },
+  ball: { eyes: 'happy', mouth: 'smile', props: ['ball'] },
+  'looking-around': { eyes: 'open', mouth: 'neutral', props: [] },
 });
 
 function isPoint(p) {

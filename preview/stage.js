@@ -120,6 +120,11 @@ const GROUPS = [
     ['pet', 'Pet it', () => send({ type: 'pet' })],
     ['intro', 'Introduce itself', () => controller.introduce({ hints: FIRST_HINTS })],
   ]],
+  ['Idle moments', [
+    ['moment-butterfly', 'Butterfly', () => send({ type: 'idle-moment', kind: 'butterfly' })],
+    ['moment-ball', 'Ball', () => send({ type: 'idle-moment', kind: 'ball' })],
+    ['moment-looking-around', 'Look around', () => send({ type: 'idle-moment', kind: 'looking-around' })],
+  ]],
   ['Battery', [
     ['battery-low', 'Low battery', () => {
       Object.assign(battery, { percent: 7, charging: false });

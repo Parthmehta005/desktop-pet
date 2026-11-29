@@ -4,7 +4,7 @@
 import { CONFIG_SCHEMA } from '../core/config.js';
 
 export const SECTIONS = Object.freeze([
-  { id: 'pet', title: 'Your pet', fields: ['pet', 'shuffleDaily', 'petSize', 'walkSpeed', 'petOpacity'] },
+  { id: 'pet', title: 'Your pet', fields: ['pet', 'shuffleDaily', 'idleMoments', 'petSize', 'walkSpeed', 'petOpacity'] },
   {
     id: 'claude',
     title: 'Claude Code',
@@ -26,6 +26,11 @@ export const SECTIONS = Object.freeze([
 export const FIELDS = Object.freeze({
   pet: { label: 'Pet', control: 'pets', help: 'Who lives on your taskbar.' },
   shuffleDaily: { label: 'A different pet every day', control: 'checkbox', help: 'Picks a new pet each morning.' },
+  idleMoments: {
+    label: 'Little idle moments',
+    control: 'checkbox',
+    help: 'Every few minutes, when nothing else is going on, it chases a butterfly, plays with a ball, or sits and looks around.',
+  },
   petSize: { label: 'Size', control: 'range', step: 0.05, unit: 'x', help: 'How big the pet is.' },
   walkSpeed: { label: 'Walking speed', control: 'range', step: 0.05, unit: 'x', help: 'How fast it strolls about.' },
   petOpacity: { label: 'Opacity', control: 'range', step: 0.05, percent: true, help: 'How see-through the pet is. At 100% it is solid.' },

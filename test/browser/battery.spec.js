@@ -49,9 +49,21 @@ test('clicking the panicking pet asks for battery settings instead of petting it
   await openStage(page, '?time=12:00&speed=10');
   await press(page, 'battery-low');
   await expect.poll(() => gapToRightEnd(page), { timeout: 15_000 }).toBeLessThan(1);
+  // Pressing a stage button scrolls the page down to it when the button panel is tall (as
+  // with CI's fonts), which can leave the pet above the top of the window: bring it back.
+  await page.locator('.pet-actor .pet-view').scrollIntoViewIfNeeded();
   const box = await page.locator('.pet-actor .pet-view').boundingBox();
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.6);
-  await expect(page.locator('[data-field="battery"]')).toHaveText('7%, on battery; battery settings asked for 1x');
+  const at = { x: box.x + box.width / 2, y: box.y + box.height * 0.6 };
+  // If this ever fails, say what was under the pointer and what the pet was doing.
+  const before = await page.evaluate(({ x, y }) => {
+    const el = document.elementFromPoint(x, y);
+    const s = window.__stage.controller.snapshot();
+    return { under: el ? `${el.tagName}.${el.getAttribute('class') ?? ''}` : null, mood: s.mood, x: s.x, width: s.width, moving: s.moving, history: s.history.slice(-6) };
+  }, at);
+  await page.mouse.click(at.x, at.y);
+  const after = await snapshot(page);
+  await expect(page.locator('[data-field="battery"]'), JSON.stringify({ at, box, before, after: { mood: after.mood, history: after.history.slice(-6), dragging: after.dragging } }))
+    .toHaveText('7%, on battery; battery settings asked for 1x');
   expect((await snapshot(page)).mood).toBe('low-battery');
   expect((await snapshot(page)).history).not.toContain('petted');
 });

@@ -46,6 +46,8 @@ Using Claude Code inside WSL, or would rather build from source? See the
   games, quiet during meetings, and out of the way when something is fullscreen.
 - **Your battery:** unplugged at 10% or less, it runs to the battery icon in the corner and
   panics. Click it to open battery settings, or plug in to calm it.
+- **Nothing at all:** now and then it chases a butterfly, plays with a ball, or sits and
+  looks around.
 
 ## If something's off
 

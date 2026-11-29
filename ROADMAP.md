@@ -45,6 +45,7 @@ with you first, built in small commits (with Conventional Commits prefixes such 
 | Drag the pet higher, and a pet opacity setting (see below) | 2026-11-28 | Done |
 | Right-click the pet for the tray menu (see below) | 2026-11-28 | Done |
 | The pet's entrance, and new pets introducing themselves (see below) | 2026-11-29 | Done |
+| Idle moments: a butterfly, a ball, sitting and looking around (see below) | 2026-11-29 | Done |
 
 **CI runs only the checks a commit needs.** Every code change still gets every test on
 Linux and Windows; time is saved only where nothing can break:
@@ -125,6 +126,28 @@ pets").
   introduction; `feat:` remembering met pets in the app; `docs:` guide, README and
   changelog; then the review.
 
+**Idle moments** (item 8, with your answers: a butterfly, a ball, and sitting and looking
+around; every few minutes; with a switch).
+- Three new moods and animation states (22 instead of 19), for every pet:
+  `butterfly` (a butterfly flutters ahead; the pet watches it, reaches for it and
+  follows), `ball` (a ball rolls ahead and the pet trots after it, nudging it) and
+  `looking-around` (it sits down and looks left and right). Each lasts about 7 to 8
+  seconds and has no speech bubble.
+- They sit just above plain wandering, so anything else (Claude, an app, your coding,
+  sleep, low battery, you petting or carrying it) wins at once.
+- The pet's page picks one at random after 3 to 5 minutes of plain wandering, counted
+  afresh whenever anything else happens. Never in a meeting, over a fullscreen app,
+  while it's being carried, falling or introducing itself. The engine refuses one that
+  arrives at any other time too.
+- A new **Little idle moments** switch under Your pet, on by default. Turning it off ends
+  a moment that's under way.
+- The preview stage gets a button for each moment; with its fast clock the scheduler can
+  be watched in seconds.
+- Planned commits: `docs:` this plan; `feat:` the three moments (moods, the engine
+  event, looks, props, animations, preview buttons); `feat:` the pet having them on its
+  own, with the setting; `docs:` README (state table and picture), guide, changelog,
+  CLAUDE.md and the state list here; then the review.
+
 ---
 
 ## What we're building
@@ -146,7 +169,7 @@ All pets are original designs. They're drawn as SVG built from the same set of n
 parts (body, head, eyes, mouth, legs, tail and so on), so every animation works for every pet.
 The pet can be picked from the tray or settings, with an optional "shuffle daily".
 
-### Animation states (19)
+### Animation states (22)
 
 Each state has a stable ID that the code, tests and preview page all use.
 
@@ -170,6 +193,9 @@ Each state has a stable ID that the code, tests and preview page all use.
 | `petted` | You click the pet | Hearts (about 2s) |
 | `held` | You drag the pet | Dangles with its legs kicking |
 | `falling` | You drop the pet | Falls to the taskbar and squashes on landing |
+| `butterfly` | Now and then, after 3 to 5 minutes of plain wandering (idle moment) | A butterfly flutters ahead; it watches, reaches and hops after it (about 8s) |
+| `ball` | Now and then, after 3 to 5 minutes of plain wandering (idle moment) | Trots after a rolling ball, nudging it (about 8s) |
+| `looking-around` | Now and then, after 3 to 5 minutes of plain wandering (idle moment) | Sits and looks one way, then the other (about 7s) |
 | `low-battery` | On battery, at or below `lowBatteryPercent` (default 10%) | Runs to the bottom-right, points at the battery icon, shakes and sweats with a "Low battery!" bubble; a click opens Windows' battery settings (added in M12) |
 
 There's one more modifier, `hidden`: if enabled, the pet hides while an app is fullscreen.
@@ -187,7 +213,9 @@ There's one more modifier, `hidden`: if enabled, the pet hides while an app is f
 10. `vibing` / `gaming` / `watching`
 11. `stretch` / `bedtime` (stretch is brief, so it can still show up at night)
 12. `focused`
-13. `wander`
+13. `butterfly` / `ball` / `looking-around` (idle moments: they only start from plain
+    wandering, so they never meet each other)
+14. `wander`
 
 The modifiers (`meeting`, `hidden`) apply on top of whichever state wins.
 

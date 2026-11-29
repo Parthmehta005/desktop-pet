@@ -197,6 +197,31 @@ export const PROPS = Object.freeze({
     ].join(''),
   },
 
+  // Idle moments. Both are in front of the pet, so they flip with it: always ahead.
+  butterfly: {
+    layer: 'front',
+    // Ahead of the pet and above its head, clear of ears and antennae.
+    render: ({ anchors: { headTop: [x, y] } }) => at(x + 68, y - 6, [
+      '<g class="bfly">',
+      '<g class="bfly-wing-l"><path d="M0 0 C -8 -13 -18 -9 -16 0 C -18 8 -9 13 0 3 Z" fill="#ffb3d1" stroke="#c2547f" stroke-width="1.5" stroke-linejoin="round"/></g>',
+      '<g class="bfly-wing-r"><path d="M0 0 C 8 -13 18 -9 16 0 C 18 8 9 13 0 3 Z" fill="#ffd36b" stroke="#c28a1f" stroke-width="1.5" stroke-linejoin="round"/></g>',
+      '<path d="M0 -6 V6" stroke="#5a3a4a" stroke-width="2.6" stroke-linecap="round"/>',
+      '<path d="M0 -6 C -1 -10 -4 -12 -6 -13.5 M0 -6 C 1 -10 4 -12 6 -13.5" fill="none" stroke="#5a3a4a" stroke-width="1.2" stroke-linecap="round"/>',
+      '</g>',
+    ].join('')),
+  },
+
+  ball: {
+    layer: 'front',
+    // On the ground (y = 184, less its radius) just ahead of the pet's feet.
+    render: ({ anchors: { hands: [x] } }) => at(x + 56, 173, [
+      '<g class="ball-toy">',
+      '<circle r="11" fill="#ff6b6b" stroke="#a83a3a" stroke-width="2.2"/>',
+      '<path d="M-10.3 -3.6 C -3.6 -8 3.6 -8 10.3 -3.6 M-10.3 3.6 C -3.6 8 3.6 8 10.3 3.6" fill="none" stroke="#fff4e0" stroke-width="2.6"/>',
+      '</g>',
+    ].join('')),
+  },
+
   speedlines: {
     layer: 'fx',
     render: ({ anchors: { headTop: [x, y] } }) => [-26, 0, 26].map((dx, i) => at(x + dx, y - 14 + Math.abs(dx) / 3,

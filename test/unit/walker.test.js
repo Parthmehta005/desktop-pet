@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  createWalker, stepWalker, resizeWalker, placeWalker, enterWalker, isEntering, BASE_SPEED, MAX_STEP_MS, RUN_FACTOR,
+  createWalker, stepWalker, resizeWalker, placeWalker, enterWalker, isEntering, walkFor, BASE_SPEED, MAX_STEP_MS, RUN_FACTOR,
 } from '../../src/core/walker.js';
 import { seededRandom } from '../../src/core/random.js';
 import { presentation } from '../../src/core/moods.js';
@@ -217,4 +217,14 @@ test('entrance: being picked up, or a mood that sends it somewhere, ends the run
   const called = stepWalker(w, { dtMs: 100, goTo: 'right' });
   assert.equal(isEntering(called), false);
   assert.equal(stepWalker(w, { dtMs: 0 }), w, 'no time, no change');
+});
+
+test('walkFor keeps the pet walking for a while, whatever phase it was in', () => {
+  const sitting = Object.freeze({ ...createWalker({ width: 1000, petWidth: 140, x: 300, rng: seededRandom(5) }), phase: 'sit', phaseLeftMs: 5000 });
+  const w = walkFor(sitting, 8000);
+  assert.equal(w.phase, 'walk');
+  assert.equal(w.phaseLeftMs, 8000);
+  const next = stepWalker(w, { dtMs: 500, speed: 1, rng: seededRandom(6) });
+  assert.equal(next.moving, true);
+  assert.notEqual(next.x, 300);
 });

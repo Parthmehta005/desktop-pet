@@ -39,6 +39,28 @@ export const MOODS = define({
     priority: 0,
     speed: 1,
   },
+  // Idle moments: now and then, while nothing else is going on (see IDLE_MOMENTS).
+  'looking-around': {
+    label: 'Looking around',
+    trigger: 'Now and then, while nothing else is going on',
+    priority: 2,
+    durationMs: 7 * SECOND,
+    speed: 0,
+  },
+  ball: {
+    label: 'Playing with a ball',
+    trigger: 'Now and then, while nothing else is going on',
+    priority: 3,
+    durationMs: 8 * SECOND,
+    speed: 1,
+  },
+  butterfly: {
+    label: 'Chasing a butterfly',
+    trigger: 'Now and then, while nothing else is going on',
+    priority: 4,
+    durationMs: 8 * SECOND,
+    speed: 0.6,
+  },
   focused: {
     label: 'Focused',
     trigger: 'You edited files in a watched repo in the last 2 minutes',
@@ -162,6 +184,12 @@ export const MOODS = define({
 });
 
 export const MOOD_IDS = Object.freeze(Object.keys(MOODS));
+
+/**
+ * The idle moments: short things the pet does on its own now and then, only while it's
+ * just wandering. The pet's page picks one at random (see controller.js).
+ */
+export const IDLE_MOMENTS = Object.freeze(['butterfly', 'ball', 'looking-around']);
 
 export const MODIFIERS = Object.freeze({
   meeting: Object.freeze({
