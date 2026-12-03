@@ -81,6 +81,28 @@ test('changing the watched folders applies at once; pausing ignores edits', asyn
   }
 });
 
+test('a test app reaction holds off the real foreground app, then the real app takes over', async () => {
+  // Closing the tray menu hands focus back to the previous window, and the app monitor
+  // reports it; the test reaction must survive that. The hold is shortened to 3 s here.
+  const { app, page } = await launchWatching([], { DESKTOP_PET_TEST_HOLD_MS: '3000' });
+  try {
+    await expect.poll(() => mood(page), { timeout: 8000 }).toBe('wander'); // the greeting is over
+    await app.evaluate(() => globalThis.__desktopPet.actions.test('music'));
+    await expect.poll(() => mood(page), { timeout: 8000 }).toBe('vibing');
+    const accepted = await app.evaluate(() => globalThis.__desktopPet.state.bus.emit(
+      { type: 'app', process: 'notepad', title: 'Untitled - Notepad' }, { source: 'apps' }));
+    expect(accepted).toBe(true);
+    expect(await app.evaluate(() => globalThis.__desktopPet.state.bus.holding)).toBe(true);
+    await page.waitForTimeout(1000);
+    expect(await mood(page)).toBe('vibing');
+    // When the hold ends the real window (no music there) wins again.
+    await expect.poll(() => mood(page), { timeout: 8000 }).toBe('wander');
+    expect(await app.evaluate(() => globalThis.__desktopPet.state.bus.holding)).toBe(false);
+  } finally {
+    await app.close();
+  }
+});
+
 test('the idle monitor runs when enabled, and the app monitor never starts off Windows', async () => {
   const { app } = await launchWatching([], { DESKTOP_PET_SOURCES: 'files,idle,apps' });
   try {

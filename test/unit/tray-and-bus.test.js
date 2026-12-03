@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createEventBus } from '../../src/main/event-bus.js';
+import { createEventBus, TEST_APP_HOLD_MS } from '../../src/main/event-bus.js';
 import { buildTrayMenu, hooksStatusLabel, TEST_REACTIONS } from '../../src/main/tray-menu.js';
 import { PETS } from '../../src/core/pets.js';
 import { createEngine } from '../../src/core/engine.js';
@@ -20,6 +20,119 @@ test('the event bus delivers events until paused; test reactions always get thro
   bus.emit({ type: 'commit' });
   assert.deepEqual(delivered, ['commit', 'reset', 'pet', 'battery', 'commit']);
   assert.equal(bus.paused, false);
+});
+
+/** A bus with a hand-driven timer: `fire()` runs the pending timer, if any. */
+function heldBus() {
+  const delivered = [];
+  const timers = new Map();
+  let nextId = 1;
+  const bus = createEventBus((e) => delivered.push(e.type === 'app' ? `app:${e.process}` : e.type), {
+    setTimer: (fn, ms) => { const id = nextId++; timers.set(id, { fn, ms }); return id; },
+    clearTimer: (id) => timers.delete(id),
+  });
+  const fire = () => {
+    const [[id, { fn }]] = timers;
+    timers.delete(id);
+    fn();
+  };
+  return { bus, delivered, timers, fire };
+}
+const testApp = (process) => [{ type: 'app', process, title: process }, { source: 'test' }];
+const realApp = (process) => [{ type: 'app', process, title: process }, { source: 'apps' }];
+
+test('a test app reaction holds off the real foreground app for 10 seconds, then the latest real app takes over', () => {
+  assert.equal(TEST_APP_HOLD_MS, 10_000);
+  const { bus, delivered, timers, fire } = heldBus();
+  assert.equal(bus.emit(...realApp('Code')), true, 'no hold yet: a real app goes straight through');
+  assert.equal(bus.holding, false);
+  assert.equal(bus.emit(...testApp('Spotify')), true);
+  assert.equal(bus.holding, true);
+  assert.deepEqual([...timers.values()].map((t) => t.ms), [TEST_APP_HOLD_MS]);
+  assert.equal(bus.emit(...realApp('Code')), true, 'held, not dropped');
+  assert.equal(bus.emit(...realApp('Explorer')), true);
+  assert.deepEqual(delivered, ['app:Code', 'app:Spotify'], 'the fake app stays');
+  fire();
+  assert.deepEqual(delivered, ['app:Code', 'app:Spotify', 'app:Explorer'], 'only the latest real app is delivered');
+  assert.equal(bus.holding, false);
+  bus.emit(...realApp('Code'));
+  assert.deepEqual(delivered.at(-1), 'app:Code', 'after the hold, real apps go straight through again');
+});
+
+test('a hold with no real app in it delivers nothing when it ends', () => {
+  const { bus, delivered, fire } = heldBus();
+  bus.emit(...testApp('Spotify'));
+  fire();
+  assert.deepEqual(delivered, ['app:Spotify']);
+  assert.equal(bus.holding, false);
+});
+
+test('a second test app reaction restarts the hold', () => {
+  const { bus, delivered, timers, fire } = heldBus();
+  bus.emit(...testApp('Spotify'));
+  const first = [...timers.keys()];
+  bus.emit(...realApp('Code'));
+  bus.emit(...testApp('Zoom'));
+  assert.equal(timers.size, 1, 'the first timer was cleared');
+  assert.notDeepEqual([...timers.keys()], first, 'and a new one started');
+  assert.deepEqual(delivered, ['app:Spotify', 'app:Zoom']);
+  bus.emit(...realApp('Explorer'));
+  fire();
+  assert.deepEqual(delivered, ['app:Spotify', 'app:Zoom', 'app:Explorer']);
+});
+
+test('only app events are held: everything else passes during a hold', () => {
+  const { bus, delivered } = heldBus();
+  bus.emit(...testApp('Spotify'));
+  bus.emit({ type: 'commit' }, { source: 'git' });
+  bus.emit({ type: 'idle-time', seconds: 5 }, { source: 'idle' });
+  bus.emit({ type: 'battery', percent: 50 }, { source: 'battery' });
+  bus.emit({ type: 'claude', kind: 'working' }, { source: 'claude' });
+  assert.deepEqual(delivered, ['app:Spotify', 'commit', 'idle-time', 'battery', 'claude']);
+  assert.equal(bus.holding, true);
+});
+
+test('pausing cancels the hold and forgets the held app; unpausing does not bring it back', () => {
+  const { bus, delivered, timers } = heldBus();
+  bus.emit(...testApp('Spotify'));
+  bus.emit(...realApp('Code'));
+  bus.setPaused(true);
+  assert.equal(bus.holding, false);
+  assert.equal(timers.size, 0, 'the timer is cleared');
+  assert.equal(bus.emit(...realApp('Explorer')), false, 'paused: dropped as before');
+  bus.setPaused(false);
+  assert.deepEqual(delivered, ['app:Spotify', 'reset']);
+  bus.emit(...realApp('Code'));
+  assert.deepEqual(delivered, ['app:Spotify', 'reset', 'app:Code'], 'no hold left after the pause');
+});
+
+test('a held real app is dropped if the pet is paused when the hold ends', () => {
+  const { bus, delivered, fire } = heldBus();
+  bus.setPaused(true);
+  bus.emit(...testApp('Spotify')); // test reactions get through a pause, and hold
+  assert.equal(bus.holding, true);
+  assert.equal(bus.emit(...realApp('Code')), false, 'a paused real app is dropped, not held');
+  fire();
+  assert.deepEqual(delivered, ['reset', 'app:Spotify'], 'nothing real reaches a paused pet when the hold ends');
+});
+
+test('dispose stops the hold timer without delivering the held app', () => {
+  const { bus, delivered, timers } = heldBus();
+  bus.emit(...testApp('Spotify'));
+  bus.emit(...realApp('Code'));
+  bus.dispose();
+  assert.equal(timers.size, 0);
+  assert.equal(bus.holding, false);
+  assert.deepEqual(delivered, ['app:Spotify']);
+});
+
+test('the hold timer is unref-ed so it never keeps the process alive', () => {
+  let unrefs = 0;
+  const bus = createEventBus(() => {}, { setTimer: () => ({ unref: () => { unrefs += 1; } }), clearTimer: () => {} });
+  bus.emit(...testApp('Spotify'));
+  assert.equal(unrefs, 1);
+  // Timers without unref (a browser's numbers) are fine too.
+  createEventBus(() => {}, { setTimer: () => 7, clearTimer: () => {} }).emit(...testApp('Spotify'));
 });
 
 const T = new Date(2026, 10, 26, 14, 0).getTime();
