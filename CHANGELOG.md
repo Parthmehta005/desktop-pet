@@ -33,6 +33,13 @@ fixes.
 - You can carry the pet anywhere above the taskbar. It used to stop about 110 pixels up,
   at the top of its own short window; now the window grows while you hold the pet and
   shrinks back once it lands.
+- With the taskbar set to auto-hide, a maximized window no longer hides the pet as if it
+  were fullscreen.
+- The hide-or-show shortcut can no longer be set to Ctrl+C or another shortcut that apps
+  use: it now needs two modifiers, like Ctrl+Alt+P. If an older version saved one, the
+  pet uses Ctrl+Alt+P instead.
+- The app items under Test reactions (music, a meeting, a game, a video, fullscreen, back
+  to work) now show for 10 seconds instead of vanishing at once.
 
 ## [1.0.0] - 2026-11-27
 

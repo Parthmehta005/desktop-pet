@@ -336,19 +336,22 @@ These can't be done from Linux or fully from CI.
 3. You can click the desktop and other windows through the strip, but not through the
    pet itself.
 4. The pet stays on top of normal windows, and hides if an app goes fullscreen with
-   "hide when fullscreen" on.
+   "hide when fullscreen" on. A maximized window doesn't hide it, also with the taskbar
+   set to auto-hide.
 5. After installing the hooks and starting a new Claude Code session in a watched folder:
    - the pet sweats while Claude works
    - it waves when Claude asks for permission
    - it's happy when Claude finishes
 6. The same works with Claude Code running in WSL, if you use it there. Follow the README
    WSL section.
-7. Opening Spotify, Zoom or Teams, a Steam game, or YouTube changes the pet's mood.
+7. Opening Spotify, Zoom or Teams, a Steam game, or YouTube changes the pet's mood. The
+   app items under Test reactions each show for about 10 seconds.
 8. Going idle for 5 minutes makes it sleep; locking and unlocking makes it greet you.
 9. Launch at login starts the pet after you sign in again.
 10. The installer installs cleanly and the app uninstalls cleanly. Uninstalling the hooks
     first restores `settings.json`.
-11. Ctrl+Alt+P hides and shows the pet from any app, and so does the tray item.
+11. Ctrl+Alt+P hides and shows the pet from any app, and so does the tray item. Settings
+    refuses a shortcut with one modifier, such as Ctrl+C.
 12. On a laptop, unplugged and at or below 10% (or with the level raised in Settings to
     just above the current charge): the pet runs to the bottom-right, points at the
     battery icon and panics; clicking it opens Windows' battery settings; plugging in
