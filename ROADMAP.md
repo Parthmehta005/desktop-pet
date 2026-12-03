@@ -47,6 +47,7 @@ with you first, built in small commits (with Conventional Commits prefixes such 
 | The pet's entrance, and new pets introducing themselves (see below) | 2026-11-29 | Done |
 | Idle moments: a butterfly, a ball, sitting and looking around (see below) | 2026-11-29 | Done |
 | A download page (see below) | 2026-11-29 | Done |
+| Fix three bugs from the Windows test of 1.0.0 (see below) | 2026-12-04 | In progress |
 
 **CI runs only the checks a commit needs.** Every code change still gets every test on
 Linux and Windows; time is saved only where nothing can break:
@@ -175,6 +176,25 @@ around; every few minutes; with a switch).
 - Planned commits: `docs:` this plan; `feat:` the page, served by the preview server,
   with its tests; `ci:` the Pages workflow with its test; `docs:` README and CLAUDE.md;
   then the review.
+
+**Fix three bugs from the Windows test of 1.0.0.** On 2026-12-03 a test on your Windows
+laptop found ten problems; you picked the three worst to fix now:
+1. With taskbar auto-hide on, any maximized window hid the pet, because a maximized
+   window then covers the whole monitor. Now a maximized window with a title bar never
+   counts as fullscreen; games, videos and browsers in fullscreen have none, so they
+   still hide it.
+2. The hide-or-show shortcut accepted Ctrl+C, which then broke copying in every app. A
+   shortcut now needs two modifiers (like Ctrl+Alt+P), and a few well-known ones such as
+   Ctrl+Shift+Esc are refused. A saved one-modifier shortcut falls back to Ctrl+Alt+P.
+3. The app items under Test reactions (music, a meeting, a game, a video, fullscreen,
+   back to work) vanished at once: when the tray menu closed, the real foreground window
+   replaced the fake one. Now a test app reaction holds for 10 seconds, then the pet
+   goes back to the real foreground window.
+- Built by three subagents at once, one per bug, each in its own worktree; I review each
+  one, combine them on `fix/windows-test-bugs` and run the checks. No release, as you
+  asked.
+- Planned commits: `docs:` this plan; the `fix:` and `test:` commits for each bug;
+  `docs:` changelog, REVIEW §3 check 1 and the backlog; then the review.
 
 ---
 
@@ -846,6 +866,17 @@ Ideas to pick up if time allows, or later:
   - An optional "a new version is out" notice. It would mean the pet going online, so
     it would be off by default.
   - A `winget` package, once releases are code-signed.
+
+- From the Windows test of 1.0.0 (2026-12-03), not fixed yet:
+  - "Need you!" keeps waving for 30 minutes after the waiting Claude session is killed.
+  - Every hooks install or removal leaves another `settings.json` backup in `~/.claude`.
+  - Bedtime and Morning can be set to the same time, which silently turns bedtime off.
+  - Click-through overlays (such as a screen tool's) count as fullscreen and hide the pet.
+  - Pressing on a pet that walked under a still pointer can reach the window behind.
+  - The tray menu shows "Alt+Ctrl+P" where everything else says Ctrl+Alt+P.
+  - GUIDE.md on `main` describes features 1.0.0 doesn't have yet.
+  - On that laptop (125% scaling) six Electron tests see a strip 254 high instead of 250,
+    and two fail inside the bedtime window, against the no-time-of-day rule.
 
 ## Risks
 
