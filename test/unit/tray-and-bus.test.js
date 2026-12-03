@@ -59,6 +59,22 @@ test('a test app reaction holds off the real foreground app for 10 seconds, then
   assert.deepEqual(delivered.at(-1), 'app:Code', 'after the hold, real apps go straight through again');
 });
 
+test('every app test reaction in the tray holds off the real foreground app', () => {
+  const ids = ['music', 'meeting', 'game', 'video', 'fullscreen', 'back-to-work'];
+  for (const id of ids) {
+    const reaction = TEST_REACTIONS.find((r) => r.id === id);
+    assert.ok(reaction.events.every((e) => e.type === 'app'), `${id} sends app events`);
+    const { bus, delivered, fire } = heldBus();
+    for (const e of reaction.events) bus.emit(e, { source: 'test' });
+    bus.emit(...realApp('Explorer'));
+    assert.ok(!delivered.includes('app:Explorer'), `${id}: the real app waits`);
+    fire();
+    assert.equal(delivered.at(-1), 'app:Explorer', `${id}: then takes over`);
+  }
+  assert.deepEqual(TEST_REACTIONS.filter((r) => r.events.some((e) => e.type === 'app')).map((r) => r.id), ids,
+    'no other test reaction sends app events');
+});
+
 test('a hold with no real app in it delivers nothing when it ends', () => {
   const { bus, delivered, fire } = heldBus();
   bus.emit(...testApp('Spotify'));
