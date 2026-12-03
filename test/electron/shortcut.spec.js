@@ -53,22 +53,34 @@ test('pressing new keys in Settings changes the shortcut and frees the old one',
   }
 });
 
-test('a shortcut that would get in the way of typing is refused and not saved', async () => {
+test('a shortcut that would get in the way of typing or of other apps is refused and not saved', async () => {
   const { app, win, userData } = await setup();
   try {
     const box = win.getByLabel('Hide or show the pet');
     await box.click();
+    const problem = win.locator('[data-field="toggleShortcut"] .field-error');
+    const needsTwo = 'That shortcut needs two of Ctrl, Alt, Shift or the Windows key';
+    const taken = 'That shortcut is already used by Windows or by other apps';
+    // The message changes with every press, so each one shows that press was refused.
     await win.keyboard.press('Shift+KeyP');
-    await expect(win.locator('[data-field="toggleShortcut"] .field-error')).toContainText('needs Ctrl, Alt or the Windows key');
+    await expect(problem).toContainText(needsTwo);
+    await win.keyboard.press('Control+Shift+KeyV');
+    await expect(problem).toContainText(taken);
     await win.keyboard.press('KeyP');
-    await expect(win.locator('[data-field="toggleShortcut"] .field-error')).toContainText('needs Ctrl, Alt or the Windows key');
+    await expect(problem).toContainText(needsTwo);
+    await win.keyboard.press('Control+Shift+KeyC');
+    await expect(problem).toContainText(taken);
+    // One modifier would take copy, paste or close from every app.
+    await win.keyboard.press('Control+KeyC');
+    await expect(problem).toContainText(needsTwo);
+    expect(await registered(app, 'Ctrl+C')).toBe(false);
     await expect(box).toHaveValue('Ctrl+Alt+P');
     expect((await readConfig(userData)).toggleShortcut).toBe('Ctrl+Alt+P');
     expect(await registered(app, 'Ctrl+Alt+P')).toBe(true);
     // A good one afterwards clears the message.
     await win.keyboard.press('Control+Alt+KeyH');
     await expect(box).toHaveValue('Ctrl+Alt+H');
-    await expect(win.locator('[data-field="toggleShortcut"] .field-error')).toBeHidden();
+    await expect(problem).toBeHidden();
   } finally {
     await app.close();
   }
@@ -125,6 +137,20 @@ test('a shortcut set in config.json is used at start; turned off there, nothing 
     await expect(win.getByLabel('Hide or show the pet')).toHaveValue('');
     expect(await registered(app, 'Ctrl+Alt+P')).toBe(false);
     expect(await app.evaluate(() => globalThis.__desktopPet.state.shortcut)).toEqual({ shortcut: null, registered: false, error: null });
+  } finally {
+    await app.close();
+  }
+});
+
+test('a Ctrl+C shortcut saved by an older version is not registered: Ctrl+Alt+P is used instead', async () => {
+  const userData = await tempUserData();
+  await writeConfig(userData, { hookPort: await freePort(), toggleShortcut: 'Ctrl+C' });
+  const { app, win } = await setup({ userData });
+  try {
+    expect(await registered(app, 'Ctrl+C')).toBe(false);
+    expect(await registered(app, 'Ctrl+Alt+P')).toBe(true);
+    await expect(win.getByLabel('Hide or show the pet')).toHaveValue('Ctrl+Alt+P');
+    expect(await trayHint(app)).toBe('Ctrl+Alt+P');
   } finally {
     await app.close();
   }

@@ -2,9 +2,12 @@
  * Keyboard shortcuts in Electron's accelerator format ("Ctrl+Alt+P"): checking them,
  * writing them one standard way, and turning a key press into one. Pure.
  *
- * A shortcut is one or more modifiers and one key, joined with "+". It must use Ctrl,
- * Alt or Super (Windows key): Shift alone, or no modifier at all, would steal keys from
- * whatever you're typing in, since the shortcut works in every app.
+ * A shortcut is modifiers and one key, joined with "+". Since it works in every app, it
+ * must use at least two modifiers, at least one of them Ctrl, Alt or Super (Windows key):
+ * no modifier, or Shift alone, would steal keys from whatever you're typing in, and one
+ * modifier (Ctrl+C, Ctrl+V, Alt+F4...) would take a shortcut other apps rely on. A few
+ * well-known two-modifier shortcuts (Task Manager, Ctrl+Alt+Delete, copy and paste in a
+ * terminal...) are refused too.
  */
 
 /** Modifier spellings Electron accepts -> the one we store. */
@@ -25,6 +28,9 @@ const MODIFIER_NAMES = Object.freeze({
 
 /** Modifiers that make a shortcut safe to grab everywhere (Shift alone isn't). */
 const STRONG_MODIFIERS = new Set(['Ctrl', 'CommandOrControl', 'Command', 'Alt', 'AltGr', 'Super']);
+
+/** Modifiers that are the same key on Windows, so "CommandOrControl+Ctrl" is one, not two. */
+const SAME_KEY_ON_WINDOWS = Object.freeze({ CommandOrControl: 'Ctrl', Command: 'Super' });
 
 /** The order modifiers are written in. */
 const MODIFIER_ORDER = ['CommandOrControl', 'Command', 'Ctrl', 'Alt', 'AltGr', 'Shift', 'Super'];
@@ -56,6 +62,21 @@ const NAMED_KEYS = Object.freeze({
 const PUNCTUATION = new Set([',', '-', '.', '/', ';', "'", '[', ']', '\\', '=', '`']);
 
 export const DEFAULT_TOGGLE_SHORTCUT = 'Ctrl+Alt+P';
+
+/**
+ * Two-modifier shortcuts Windows or common apps already use, in the standard form (with
+ * CommandOrControl written as Ctrl): Task Manager, the secure attention keys, and copy,
+ * paste, reopen tab, new private window and developer tools.
+ */
+const TAKEN_SHORTCUTS = new Set([
+  'Ctrl+Shift+Escape',
+  'Ctrl+Alt+Delete',
+  'Ctrl+Shift+C',
+  'Ctrl+Shift+V',
+  'Ctrl+Shift+T',
+  'Ctrl+Shift+N',
+  'Ctrl+Shift+I',
+]);
 
 function normalizeKey(raw) {
   if (/^[a-z0-9]$/i.test(raw)) return raw.toUpperCase();
@@ -89,8 +110,16 @@ export function parseShortcut(text) {
     if (key === null) return { error: `uses a key the app doesn't know: "${part}"` };
   }
   if (key === null) return { error: 'needs a key as well as Ctrl, Alt, Shift or Super' };
-  if (![...modifiers].some((m) => STRONG_MODIFIERS.has(m))) {
-    return { error: 'needs Ctrl, Alt or the Windows key, so it never gets in the way of typing' };
+  const keysHeld = new Set([...modifiers].map((m) => SAME_KEY_ON_WINDOWS[m] ?? m));
+  if (keysHeld.size < 2 || ![...modifiers].some((m) => STRONG_MODIFIERS.has(m))) {
+    return {
+      error: 'needs two of Ctrl, Alt, Shift or the Windows key (like Ctrl+Alt+P), '
+        + 'so it never gets in the way of typing or takes a shortcut other apps use',
+    };
+  }
+  const asOnWindows = MODIFIER_ORDER.filter((m) => keysHeld.has(m));
+  if (TAKEN_SHORTCUTS.has([...asOnWindows, key].join('+'))) {
+    return { error: 'is already used by Windows or by other apps, so pick another (like Ctrl+Alt+P)' };
   }
   const ordered = MODIFIER_ORDER.filter((m) => modifiers.has(m));
   return { shortcut: [...ordered, key].join('+') };

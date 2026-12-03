@@ -55,6 +55,20 @@ test('bad values fall back to defaults but the hand-edited file is left alone', 
   assert.equal(await readFile(path.join(dir, 'config.json'), 'utf8'), text);
 });
 
+test('a Ctrl+C hide-or-show shortcut saved by an older version starts as Ctrl+Alt+P, and cannot be saved again', async () => {
+  const dir = await tempDir();
+  const text = JSON.stringify({ version: CONFIG_VERSION, toggleShortcut: 'Ctrl+C' });
+  await writeFile(path.join(dir, 'config.json'), text, 'utf8');
+  const store = createConfigStore(dir);
+  const result = store.load();
+  assert.equal(result.config.toggleShortcut, 'Ctrl+Alt+P');
+  assert.equal(result.errors[0].key, 'toggleShortcut');
+  const update = await store.update({ toggleShortcut: 'Ctrl+C' });
+  assert.equal(update.ok, false);
+  assert.equal(update.config.toggleShortcut, 'Ctrl+Alt+P');
+  assert.equal(await readFile(path.join(dir, 'config.json'), 'utf8'), text, 'the hand-edited file is left alone');
+});
+
 test('valid updates are saved; invalid ones are rejected whole', async () => {
   const dir = await tempDir();
   const store = createConfigStore(dir);

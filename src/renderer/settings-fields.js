@@ -69,7 +69,7 @@ export const FIELDS = Object.freeze({
     label: 'Hide or show the pet',
     control: 'shortcut',
     nullable: true,
-    help: 'A keyboard shortcut that works in any app. Click the box and press the keys you want; it needs Ctrl, Alt or the Windows key.',
+    help: 'A keyboard shortcut that works in any app. Click the box and press the keys you want; it needs two of Ctrl, Alt, Shift or the Windows key, like Ctrl+Alt+P.',
   },
   launchAtLogin: { label: 'Start when I sign in', control: 'checkbox', help: '' },
   disableHardwareAcceleration: {
