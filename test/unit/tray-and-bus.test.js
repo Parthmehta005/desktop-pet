@@ -75,12 +75,35 @@ test('every app test reaction in the tray holds off the real foreground app', ()
     'no other test reaction sends app events');
 });
 
-test('a hold with no real app in it delivers nothing when it ends', () => {
+test('with no real app ever seen, the end of a hold delivers nothing', () => {
   const { bus, delivered, fire } = heldBus();
   bus.emit(...testApp('Spotify'));
   fire();
   assert.deepEqual(delivered, ['app:Spotify']);
   assert.equal(bus.holding, false);
+});
+
+test('with no real app during the hold, the last real app from before it comes back at the end', () => {
+  // The monitor only reports changes: if focus never moves during the hold, nothing new
+  // arrives, and the window already reported is still the one in front.
+  const { bus, delivered, fire } = heldBus();
+  bus.emit(...realApp('Notepad'));
+  bus.emit(...realApp('Code'));
+  bus.emit(...testApp('Spotify'));
+  fire();
+  assert.deepEqual(delivered, ['app:Notepad', 'app:Code', 'app:Spotify', 'app:Code']);
+  assert.equal(bus.holding, false);
+});
+
+test('a real app reported during a pause is the one replayed after a later hold', () => {
+  const { bus, delivered, fire } = heldBus();
+  bus.emit(...realApp('Code'));
+  bus.setPaused(true);
+  assert.equal(bus.emit(...realApp('Explorer')), false, 'dropped, but remembered');
+  bus.setPaused(false);
+  bus.emit(...testApp('Spotify'));
+  fire();
+  assert.deepEqual(delivered, ['app:Code', 'reset', 'app:Spotify', 'app:Explorer']);
 });
 
 test('a second test app reaction restarts the hold', () => {
@@ -108,7 +131,7 @@ test('only app events are held: everything else passes during a hold', () => {
   assert.equal(bus.holding, true);
 });
 
-test('pausing cancels the hold and forgets the held app; unpausing does not bring it back', () => {
+test('pausing cancels the hold; unpausing does not start it again', () => {
   const { bus, delivered, timers } = heldBus();
   bus.emit(...testApp('Spotify'));
   bus.emit(...realApp('Code'));
@@ -122,17 +145,18 @@ test('pausing cancels the hold and forgets the held app; unpausing does not brin
   assert.deepEqual(delivered, ['app:Spotify', 'reset', 'app:Code'], 'no hold left after the pause');
 });
 
-test('a held real app is dropped if the pet is paused when the hold ends', () => {
+test('nothing real is replayed if the pet is paused when the hold ends', () => {
   const { bus, delivered, fire } = heldBus();
+  bus.emit(...realApp('Notepad'));
   bus.setPaused(true);
   bus.emit(...testApp('Spotify')); // test reactions get through a pause, and hold
   assert.equal(bus.holding, true);
   assert.equal(bus.emit(...realApp('Code')), false, 'a paused real app is dropped, not held');
   fire();
-  assert.deepEqual(delivered, ['reset', 'app:Spotify'], 'nothing real reaches a paused pet when the hold ends');
+  assert.deepEqual(delivered, ['app:Notepad', 'reset', 'app:Spotify'], 'nothing real reaches a paused pet when the hold ends');
 });
 
-test('dispose stops the hold timer without delivering the held app', () => {
+test('dispose stops the hold timer without replaying the real app', () => {
   const { bus, delivered, timers } = heldBus();
   bus.emit(...testApp('Spotify'));
   bus.emit(...realApp('Code'));

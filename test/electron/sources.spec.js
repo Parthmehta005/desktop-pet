@@ -81,26 +81,40 @@ test('changing the watched folders applies at once; pausing ignores edits', asyn
   }
 });
 
-test('a test app reaction holds off the real foreground app, then the real app takes over', async () => {
+test('a test app reaction holds off the real foreground app, then the pet goes back to the real app', async () => {
   // Closing the tray menu hands focus back to the previous window, and the app monitor
   // reports it; the test reaction must survive that. The hold is shortened to 5 s here.
   const { app, page } = await launchWatching([], { DESKTOP_PET_TEST_HOLD_MS: '5000' });
   try {
     await expect.poll(() => mood(page), { timeout: 8000 }).toBe('wander'); // the greeting is over
+    const holding = () => app.evaluate(() => globalThis.__desktopPet.state.bus.holding);
+
+    // Focus never changes during the hold (the monitor only reports changes): the window
+    // reported before it comes back at the end. A video, so the return is plain to see.
+    await app.evaluate(() => globalThis.__desktopPet.state.bus.emit(
+      { type: 'app', process: 'chrome', title: 'Video - YouTube - Google Chrome' }, { source: 'apps' }));
+    await expect.poll(() => mood(page), { timeout: 8000 }).toBe('watching');
+    await app.evaluate(() => globalThis.__desktopPet.actions.test('music'));
+    await expect.poll(() => mood(page), { timeout: 8000 }).toBe('vibing');
+    expect(await holding()).toBe(true);
+    await expect.poll(() => mood(page), { timeout: 10_000 }).toBe('watching');
+    expect(await holding()).toBe(false);
+
+    // Focus moves during the hold: that window is held back, then takes over.
     await app.evaluate(() => globalThis.__desktopPet.actions.test('music'));
     await expect.poll(() => mood(page), { timeout: 8000 }).toBe('vibing');
     const accepted = await app.evaluate(() => globalThis.__desktopPet.state.bus.emit(
       { type: 'app', process: 'notepad', title: 'Untitled - Notepad' }, { source: 'apps' }));
     expect(accepted).toBe(true);
-    expect(await app.evaluate(() => globalThis.__desktopPet.state.bus.holding)).toBe(true);
+    expect(await holding()).toBe(true);
     await page.waitForTimeout(1000);
     const [moodNow, holdingNow] = await Promise.all([
       mood(page), app.evaluate(() => globalThis.__desktopPet.state.bus.holding)]);
     expect(holdingNow, 'still inside the hold (a very slow run would end it early)').toBe(true);
     expect(moodNow).toBe('vibing');
     // When the hold ends the real window (no music there) wins again.
-    await expect.poll(() => mood(page), { timeout: 8000 }).toBe('wander');
-    expect(await app.evaluate(() => globalThis.__desktopPet.state.bus.holding)).toBe(false);
+    await expect.poll(() => mood(page), { timeout: 10_000 }).toBe('wander');
+    expect(await holding()).toBe(false);
   } finally {
     await app.close();
   }

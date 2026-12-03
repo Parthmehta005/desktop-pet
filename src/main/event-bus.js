@@ -5,12 +5,16 @@
 // A test app reaction (an 'app' event from the tray's "Test reactions") holds for
 // TEST_APP_HOLD_MS: closing the tray menu hands focus back to the previous window, and
 // the real foreground-app monitor would otherwise replace the fake app at once. During
-// the hold, real 'app' events (source 'apps') are kept aside, only the latest one; when
-// the hold ends it is delivered, so the pet goes back to matching the real foreground
-// window. Only 'app' events are held; everything else passes as usual. Pausing cancels
-// the hold and forgets the kept event (the pause's reset calms the pet anyway), so
-// unpausing during what would have been the hold starts nothing: the pet waits for the
-// monitor's next report.
+// the hold, real 'app' events (source 'apps') are not delivered. The bus always
+// remembers the latest real 'app' event, whether it was delivered, held or dropped by a
+// pause (the monitor only reports when the foreground window changes, so that is the
+// window in front now). When the hold ends it delivers that one, unless paused, so the
+// pet goes back to matching the real foreground window even when focus never changed
+// during the hold. With no real app ever seen (off Windows, or the monitor is off) it
+// delivers nothing. Only 'app' events are held; everything else passes as usual.
+// Pausing cancels the hold (the pause's reset calms the pet anyway) but keeps the
+// remembered app, which is harmless: it is only ever replayed at the end of a later
+// hold, where it is still the window in front. Unpausing starts nothing.
 // Pure apart from the injected timer functions, so it can be unit tested.
 
 /** How long a test app reaction keeps the real foreground app from replacing it. */
@@ -23,20 +27,18 @@ export const TEST_APP_HOLD_MS = 10_000;
 export function createEventBus(deliver, { setTimer = setTimeout, clearTimer = clearTimeout, testHoldMs = TEST_APP_HOLD_MS } = {}) {
   let paused = false;
   let holdTimer = null;
-  let heldApp = null;
+  /** The latest real 'app' event (source 'apps'), replayed when a hold ends. */
+  let lastRealApp = null;
 
   function cancelHold() {
     if (holdTimer !== null) clearTimer(holdTimer);
     holdTimer = null;
-    heldApp = null;
   }
 
   function endHold() {
-    const event = heldApp;
     holdTimer = null;
-    heldApp = null;
     // A real app event is a non-test source, so a pause drops it like any other.
-    if (event && !paused) deliver(event);
+    if (lastRealApp && !paused) deliver(lastRealApp);
   }
 
   function startHold() {
@@ -49,11 +51,12 @@ export function createEventBus(deliver, { setTimer = setTimeout, clearTimer = cl
   return {
     /**
      * @param {{ source?: string }} [options]  'test' and 'battery' events get through while paused.
-     * @returns {boolean}  false when a pause dropped the event. A real 'app' event kept
-     *   aside during a test hold counts as accepted (true): it is delivered when the hold
-     *   ends, unless a newer one replaces it or a pause drops it first.
+     * @returns {boolean}  false when a pause dropped the event. A real 'app' event held
+     *   during a test hold counts as accepted (true): the latest one is delivered when
+     *   the hold ends, unless a pause is on then.
      */
     emit(event, { source = 'app' } = {}) {
+      if (event?.type === 'app' && source === 'apps') lastRealApp = event;
       if (paused && source !== 'test' && source !== 'battery') return false;
       if (event?.type === 'app') {
         if (source === 'test') {
@@ -61,10 +64,7 @@ export function createEventBus(deliver, { setTimer = setTimeout, clearTimer = cl
           startHold();
           return true;
         }
-        if (source === 'apps' && holdTimer !== null) {
-          heldApp = event;
-          return true;
-        }
+        if (source === 'apps' && holdTimer !== null) return true;
       }
       deliver(event);
       return true;
@@ -85,7 +85,7 @@ export function createEventBus(deliver, { setTimer = setTimeout, clearTimer = cl
     get holding() {
       return holdTimer !== null;
     },
-    /** Stops the hold timer (at quit). Nothing kept aside is delivered. */
+    /** Stops the hold timer (at quit). Nothing is replayed. */
     dispose() {
       cancelHold();
     },
