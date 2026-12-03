@@ -47,7 +47,7 @@ with you first, built in small commits (with Conventional Commits prefixes such 
 | The pet's entrance, and new pets introducing themselves (see below) | 2026-11-29 | Done |
 | Idle moments: a butterfly, a ball, sitting and looking around (see below) | 2026-11-29 | Done |
 | A download page (see below) | 2026-11-29 | Done |
-| Fix three bugs from the Windows test of 1.0.0 (see below) | 2026-12-04 | In progress |
+| Fix three bugs from the Windows test of 1.0.0 (see below) | 2026-12-04 | Done |
 
 **CI runs only the checks a commit needs.** Every code change still gets every test on
 Linux and Windows; time is saved only where nothing can break:
