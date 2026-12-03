@@ -458,7 +458,9 @@ if (!isFirstInstance) {
   // The pet is already running; one pet is plenty.
   app.quit();
 } else {
-  state.bus = createEventBus(sendToPet);
+  // Tests can shorten the hold after a test app reaction rather than wait 10 seconds.
+  const testHoldMs = testing ? Number(process.env.DESKTOP_PET_TEST_HOLD_MS) : NaN;
+  state.bus = createEventBus(sendToPet, Number.isFinite(testHoldMs) && testHoldMs > 0 ? { testHoldMs } : {});
   state.store = createConfigStore(app.getPath('userData'));
   const loaded = state.store.load();
   if (loaded.movedAside) console.warn(`Settings file was unreadable; moved it to ${loaded.movedAside} and started fresh.`);
@@ -480,6 +482,7 @@ if (!isFirstInstance) {
     state.tray?.destroy();
     state.hookServer?.stop();
     state.sources?.stop();
+    state.bus.dispose();
   });
   app.whenReady().then(start).catch((err) => {
     console.error('Desktop Pet failed to start:', err);

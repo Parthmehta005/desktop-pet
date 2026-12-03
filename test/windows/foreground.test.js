@@ -34,3 +34,46 @@ test('the PowerShell monitor reports the foreground window and the battery withi
   assert.ok(app, `no foreground line${details}`);
   assert.ok(battery, `no battery line${details}`);
 });
+
+// The script's own C# (its Add-Type block, compiled by the real PowerShell) decides what
+// counts as fullscreen from made-up window and monitor rectangles.
+test('a maximized window with a title bar is not fullscreen, a borderless one covering the monitor is', { timeout: 45_000 }, async () => {
+  assert.equal(process.platform, 'win32', 'run this on Windows only');
+  const script = readFileSync(SCRIPT_PATH, 'utf8');
+  const addType = script.match(/^Add-Type -TypeDefinition @"\r?\n[\s\S]*?\r?\n"@\r?$/m);
+  assert.ok(addType, 'foreground.ps1 has no Add-Type block');
+  const WS_CAPTION = 0x00C00000;
+  const WS_POPUP_VISIBLE = 0x90000000;
+  const monitor = [0, 0, 1536, 864];
+  const cases = [
+    // Maximized with the taskbar on auto-hide: the frame hangs 7px past every edge.
+    { name: 'maximized with a title bar', window: [-7, -7, 1543, 871], zoomed: true, style: 0x16CF0000, expected: false },
+    { name: 'maximized with just WS_CAPTION', window: [-7, -7, 1543, 871], zoomed: true, style: WS_CAPTION, expected: false },
+    { name: 'borderless covering the monitor', window: [0, 0, 1536, 864], zoomed: false, style: WS_POPUP_VISIBLE, expected: true },
+    { name: 'borderless and zoomed covering the monitor', window: [0, 0, 1536, 864], zoomed: true, style: WS_POPUP_VISIBLE, expected: true },
+    { name: 'a normal window smaller than the monitor', window: [100, 100, 900, 700], zoomed: false, style: 0x14CF0000, expected: false },
+  ];
+  const rect = ([l, t, r, b]) => `(New-Rect ${l} ${t} ${r} ${b})`;
+  const calls = cases.map((c) => `[Console]::Out.WriteLine([DesktopPetForeground]::CoversAsFullscreen(${rect(c.window)}, ${rect(monitor)}, $${c.zoomed}, [uint32]${c.style}))`);
+  const snippet = [
+    "$ErrorActionPreference = 'Stop'",
+    addType[0],
+    'function New-Rect($l, $t, $r, $b) { $x = New-Object DesktopPetForeground+RECT; $x.Left = $l; $x.Top = $t; $x.Right = $r; $x.Bottom = $b; return $x }',
+    ...calls,
+  ].join('\n');
+  const child = spawn('powershell.exe', powerShellArgs(snippet, process.pid), {
+    windowsHide: true,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let out = '';
+  let err = '';
+  child.stdout.on('data', (d) => { out += d; });
+  child.stderr.on('data', (d) => { err += d; });
+  const code = await new Promise((resolve) => child.on('exit', resolve));
+  const results = out.split(/\r?\n/).filter(Boolean);
+  const details = `\nexit code ${code}\nstdout:\n${out.slice(0, 2000)}\nstderr:\n${err.slice(0, 4000)}`;
+  assert.equal(results.length, cases.length, `expected ${cases.length} results${details}`);
+  cases.forEach((c, i) => {
+    assert.equal(results[i], c.expected ? 'True' : 'False', `${c.name}${details}`);
+  });
+});

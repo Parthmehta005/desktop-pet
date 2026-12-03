@@ -24,6 +24,10 @@ public static class DesktopPetForeground {
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
   [DllImport("user32.dll")] public static extern IntPtr MonitorFromWindow(IntPtr hWnd, uint flags);
   [DllImport("user32.dll")] public static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFO info);
+  [DllImport("user32.dll")] public static extern bool IsZoomed(IntPtr hWnd);
+  [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr hWnd, int index);
+  public const int GWL_STYLE = -16;
+  public const uint WS_CAPTION = 0x00C00000;
   [StructLayout(LayoutKind.Sequential)] public struct SYSTEM_POWER_STATUS { public byte ACLineStatus; public byte BatteryFlag; public byte BatteryLifePercent; public byte SystemStatusFlag; public int BatteryLifeTime; public int BatteryFullLifeTime; }
   [DllImport("kernel32.dll")] public static extern bool GetSystemPowerStatus(out SYSTEM_POWER_STATUS status);
 
@@ -44,8 +48,17 @@ public static class DesktopPetForeground {
     MONITORINFO mi = new MONITORINFO();
     mi.cbSize = Marshal.SizeOf(typeof(MONITORINFO));
     if (!GetMonitorInfo(MonitorFromWindow(hWnd, 2), ref mi)) return false;
-    return r.Left <= mi.rcMonitor.Left && r.Top <= mi.rcMonitor.Top
-        && r.Right >= mi.rcMonitor.Right && r.Bottom >= mi.rcMonitor.Bottom;
+    return CoversAsFullscreen(r, mi.rcMonitor, IsZoomed(hWnd), unchecked((uint)GetWindowLong(hWnd, GWL_STYLE)));
+  }
+
+  // A window is fullscreen when it covers its whole monitor, unless it is a maximized window
+  // with a title bar: with the taskbar set to auto-hide, those cover the monitor too.
+  // Real fullscreen (games, video players, a browser after F11) has no title bar.
+  public static bool CoversAsFullscreen(RECT window, RECT monitor, bool zoomed, uint style) {
+    bool covers = window.Left <= monitor.Left && window.Top <= monitor.Top
+        && window.Right >= monitor.Right && window.Bottom >= monitor.Bottom;
+    if (!covers) return false;
+    return !(zoomed && (style & WS_CAPTION) == WS_CAPTION);
   }
 
   public static string Title(IntPtr hWnd) {

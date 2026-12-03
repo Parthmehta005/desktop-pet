@@ -102,7 +102,7 @@ test('bad values fall back to the default and are reported', () => {
   assert.match(byKey.hookToken, /letters, digits/);
   assert.match(byKey.watchedFolders, /list of folders/);
   assert.match(byKey.appRules, /list of rules/);
-  assert.match(byKey.toggleShortcut, /needs Ctrl, Alt or the Windows key/);
+  assert.match(byKey.toggleShortcut, /needs two of Ctrl, Alt, Shift or the Windows key/);
   assert.deepEqual(
     { ...config, appRules: undefined },
     { ...defaultConfig(), appRules: undefined },
@@ -239,6 +239,21 @@ test('the hide-or-show shortcut: Ctrl+Alt+P by default, written one standard way
   assert.equal(off.config.toggleShortcut, null);
   assert.deepEqual(off.errors, []);
   assert.match(validateConfig({ toggleShortcut: 'Ctrl+Alt+Nope' }).errors[0].message, /doesn't know/);
+});
+
+test('a saved one-modifier shortcut like Ctrl+C is a bad value: the default is used instead', () => {
+  for (const [saved, message] of [
+    ['Ctrl+C', /needs two of Ctrl, Alt, Shift or the Windows key/],
+    ['Alt+F4', /needs two of Ctrl, Alt, Shift or the Windows key/],
+    ['Ctrl+Shift+V', /already used by Windows or by other apps/],
+  ]) {
+    const parsed = parseConfig(JSON.stringify({ version: CONFIG_VERSION, pet: 'bee', toggleShortcut: saved }));
+    assert.equal(parsed.corrupt, false, saved);
+    assert.equal(parsed.config.toggleShortcut, 'Ctrl+Alt+P', `${saved} falls back to the default`);
+    assert.equal(parsed.config.pet, 'bee', 'the other settings are kept');
+    assert.deepEqual(parsed.errors.map((e) => e.key), ['toggleShortcut'], saved);
+    assert.match(parsed.errors[0].message, message, saved);
+  }
 });
 
 test('metPets keeps real pet ids once each, and quietly drops removed or unknown ones', () => {

@@ -330,7 +330,7 @@ If you edit the file by hand:
 | Quiet during meetings | `quietDuringMeetings` | `true` | |
 | Hide when something is fullscreen | `hideWhenFullscreen` | `true` | |
 | App rules | `appRules` | See [App rules](#app-rules) | Up to 100 rules |
-| Hide or show the pet | `toggleShortcut` | `"Ctrl+Alt+P"` | A shortcut with Ctrl, Alt or the Windows key (Super) plus one key, or `null` to turn it off |
+| Hide or show the pet | `toggleShortcut` | `"Ctrl+Alt+P"` | A shortcut with two modifiers, one of them Ctrl, Alt or the Windows key (Super), plus one key, or `null` to turn it off. A few that Windows or other apps use, such as Ctrl+Shift+Esc, are refused |
 | Start when I sign in | `launchAtLogin` | `false` | |
 | Turn off hardware acceleration | `disableHardwareAcceleration` | `false` | Takes effect after restarting the pet |
 | (not shown) | `hookToken` | Made on first run | The hooks' private token. Don't share it |
