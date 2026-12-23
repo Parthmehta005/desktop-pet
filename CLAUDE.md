@@ -182,3 +182,51 @@ Each is added by the milestone shown.
 - Likes variety: several pets, lots of animations, extra scenarios such as moods for
   particular apps.
 - Develops on Windows, and may run Claude Code natively or in WSL.
+
+## Autonomous cloud sessions
+
+The owner is often away and starts Claude Code cloud sessions (claude.ai/code) from a
+phone, with nobody watching. Desktop Pet is a Windows desktop pet (Electron) that reacts
+to Claude Code, the user's activity and the foreground app; 1.0.0 is released and `main`
+has unreleased features and fixes since. [PROGRESS.md](PROGRESS.md) holds the current
+status, percent complete, the ordered next steps and the blockers: read it first, then
+ROADMAP.md. These rules **override** the "Default flow" above wherever they differ.
+
+**Run and test** (Node 22, npm 10; cloud sessions are Linux and headless):
+- Setup: `npm ci` (don't run `playwright install`; see Environment notes).
+- Run: `npm run preview` serves the browser preview (every pet and animation) and the
+  download page at `/site/`. `npm start` runs the Electron app, but there's no desktop to
+  see it in the cloud.
+- Lint: `npm run lint` (zero warnings allowed).
+- Unit tests: `npm test` (585 tests, about 40s; all passed on 2026-12-23).
+- Browser tests: `npm run test:browser -- --trace off`.
+- Electron tests: `npm run test:electron` (uses `xvfb-run`).
+- Everything: `npm run test:all`. CI (`.github/workflows/ci.yml`) runs the same on
+  `ubuntu-latest` and `windows-latest`; `test/windows/` only runs on Windows CI.
+
+**Rules when working unattended:**
+- Branch off the latest `main` as `claude/<topic>` (not `feat/`/`fix/`), and open a pull
+  request into `main`. Never push to `main`, never merge your own PR, and don't touch
+  `ccr-f206000e-0v0714` (steps 7 and 8 of the default flow are the owner's now). The
+  owner's "plan approved first" wish is met by putting the plan in the ROADMAP row and
+  the PR description; the owner approves by merging.
+- Pick work from PROGRESS.md "Next steps", in order, unless the session's prompt says
+  otherwise. One change per session; keep PRs small and focused.
+- Never commit secrets, tokens, `.env*` files, personal paths or the untracked
+  `test-report-*` folders (they hold desktop screenshots).
+- Before every PR: `npm run lint`, `npm test`, `npm run test:browser -- --trace off` and
+  `npm run test:electron` must all pass, judged from their real exit codes. Say in the PR
+  what was tested and what could not be verified on Linux.
+- At the end of every session, update PROGRESS.md (Status, Percent complete, Done, Next
+  steps, Blockers) in the same PR, or in its own small PR if no other change was made.
+- **Stop and leave a note under "Blockers / needs owner" in PROGRESS.md** (and don't
+  guess) when:
+  - a decision belongs to the owner (new features, design or UX choices, anything in the
+    "Decisions already made" list, new dependencies);
+  - something can only be verified on the owner's Windows desktop: tray, window,
+    transparency, click-through, always-on-top, fullscreen, the foreground-app monitor,
+    battery, sleep/lock, installer behaviour;
+  - releases or publishing are involved: no `npm version` on `main`, no Release workflow
+    run, no tags, no GitHub Pages changes (a PR that only prepares a release is fine);
+  - anything is destructive: force pushes, deleting branches, tags, releases or files
+    outside the change, rewriting history, or touching the user's real `~/.claude`.
